@@ -1,0 +1,2 @@
+<resources><string name="app_name">Tiskánek</string><color name="pozadi">#DDEBF7</color>
+<color name="ikona_pozadi">#FFC73A</color><style name="Motiv" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/pozadi</item><item name="android:statusBarColor">@color/pozadi</item></style></resources>
