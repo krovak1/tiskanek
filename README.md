@@ -5,8 +5,8 @@ Android aplikace (mobil i tablet) pro děti: psaní a čtení **tiskacího** pí
 - **Píšu** – velká a malá písmena s háčky a čárkami, číslice, uvolňovací čáry. Tři stupně: se šipkami → bez šipek → samostatně na linky.
 - **Slabikář** – 30 lekcí (písmeno, slabiky, slova, věty). Ve slovech jsou jen probraná písmena, neprobraná slova ve větách nahrazuje obrázek.
 - **Počítám** – číslice 0–10 (počítání klepáním, psaní), kolik jich je, najdi číslo, kde je víc, co chybí, sčítání, odčítání, tvary. Začíná do 5, po zvládnutí jde do 10.
-- **Hraju si** – najdi písmeno, přečti a najdi, slož slovo, napiš slovo.
-- **Pohádky** – 8 krátkých textů s otázkou.
+- **Čtu si** – slova s odkrývacím obrázkem, věty s výběrem obrázku, 12 krátkých příběhů (jen z probraných písmen), 12 pohádek, přečti a najdi. Dítě nejdřív čte samo, hlas se odemkne potom.
+- **Hraju si** – najdi písmeno, co začíná na…, slož slovo, pexeso, napiš slovo.
 - **Pro rodiče** (za příkladem) – více dětí, postup, nastavení, připnutí obrazovky.
 
 ## Instalace
