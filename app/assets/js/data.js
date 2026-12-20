@@ -31,6 +31,40 @@ const LEKCE = [
  {p:['Ě'], o:[''], slab:'dě tě ně bě pě vě mě', slova:'mě-síc:crescent-moon dě-da:old-man med-věd:bear hvěz-da:star kvě-ti-na:hibiscus sně-hu-lák:snowman', vety:['Medvěd má rád med.','Na nebi svítí hvězda.','Děda staví sněhuláka.']},
  {p:['X','Q','W'], o:['xylofon','','wafle:waffle'], slab:'xa xe xi xo wa we wi', slova:'ta-xi:taxi sa-xo-fon:saxophone wa-fle:waffle box:boxing-glove', vety:['Taxi jede do města.','Max hraje na saxofon.','Ema jí wafli.']},
 ];
+// další věty pro „První věty“: řádek = lekce, jen z písmen probraných do té lekce (hlídá nastroje/kontrola.js)
+const VETY_NAVIC=[
+ ["Mám {cat|kočku}.", "Mám {balloon|balonek}.", "Máma má {key|klíč}.", "Má máma má {automobile|auto}.", "Mám {red-apple|jablko} a {banana|banán}.", "Má {cat|kočka} má {fish|rybu}.", "Má máma a {dog|pes}.", "Mám {house|dům} a {tent|stan}."],
+ ["Máme {dog|psa}.", "Ema má {rose|růži}.", "Máme {house|dům} a {automobile|auto}.", "Má Ema {candy|bonbon}?", "Mé {cat|kotě} má {soccer-ball|míč}.", "Mám {books|knihy} a Ema má {pencil|tužku}.", "Ema, máme {pizza|pizzu}!", "Ema má mé {candy|bonbony}."],
+ ["Malá Ema má malé {cat|kotě}.", "Máma lámala {bread|chléb}.", "Máme malé {dog|štěně}.", "Má Ela {umbrella|deštník}?", "Ela má {doughnut|koblihu}.", "Ema lámala {chocolate-bar|čokoládu}.", "Ema mele a mele.", "Ela a malá Ema."],
+ ["Míla má milé {cat|kotě}.", "Míla má i {fish|rybu}.", "Emil má {violin|housle}.", "Ema má i {kite|draka}.", "Míla lámal {cookie|sušenku}.", "Má milá máma!", "Míla, máme {birthday-cake|dort}!", "Emil a Míla."],
+ ["Ola má malé {cat|kotě}.", "Ó, mámo, {spider|pavouk}!", "Máma má málo {salt|soli}.", "Ola a Emil lámali {bread|chléb}.", "Milá Olo, mám {wrapped-gift|dárek}.", "Lola má {ice-cream|zmrzlinu}.", "Emil mele málo."],
+ ["Míla má milou mámu.", "Máma má malou {cat|kočku}.", "Emil má malou lamu.", "Lamu má Ema a {dog|psa} má Míla.", "Máme úl a {honeybee|včelu}.", "Mám malou Emu.", "Ola má malou {spoon|lžíci}."],
+ ["Osel má salám.", "Máma má maso.", "Míla se usmál.", "Ema solí salám.", "Los má les a osel má mísu.", "Sami solíme maso.", "Máma se usmála.", "U lesa má Ola osla."],
+ ["Pes má salám.", "Míla spí a pes spí.", "Pes lapá maso.", "Míla slepil mapu.", "Ema papá maso.", "Pepa má lupu.", "Pepa a pes spí u lesa.", "Osel spí sám."],
+ ["Táta má pumpu.", "Auto stálo u mostu.", "Teta má pometlo.", "Tetu má i Emil.", "Teta pustila psa.", "Ota pomotal {yarn|klubíčko}.", "Teta i Ota umí salto.", "To auto má málo místa.", "Tam stál osel."],
+ ["Jsem malá Ema.", "Jím salát a maso.", "Jé, to je Pepa!", "Můj táta má jojo.", "Jojo je moje.", "To je moje máma.", "Pes je tu a já jím.", "Ema pije {glass-of-milk|mléko}.", "Je tu i Ota."],
+ ["Ty jsi Ema a já jsem Míla.", "Táta myje auto.", "Míla se mýlí.", "Ema se myje.", "U lípy stojí auto.", "Je tam pytel soli.", "My tu máme osly.", "Malý osel jí salát.", "Pes je sytý."],
+ ["Ananas jí malá Nela.", "Nela nemá mapu.", "Anna maluje slona.", "Jelen má plno síly.", "Ten stan je můj.", "Noty jsou na pianu.", "Máma nese ananas.", "Slon nemá malý nos.", "Jana má na nose motýla."],
+ ["Pavel a Eva staví stan.", "Lev není tulipán.", "Vítá nás teta Iva.", "Vlny jsou velmi malé.", "Ivan má volno.", "Sova letí na lípu.", "Eva myje slona.", "Víla má nové noty.", "V lese vyje lev."],
+ ["Zita zalévá tulipány.", "Máma veze zelí autem.", "Zina zpívá a já maluji.", "Mám zlaté vlasy.", "Pes zívá a usíná.", "Ze stanu leze osel.", "V zimní vsi zvoní zvon.", "Zuzana má novou vázu."],
+ ["Koza stojí na kole.", "Kos zpívá u okna.", "Klokan má kapsu.", "Maminka nakupuje mléko.", "Pavouk utíká po zemi.", "Kamil kleká a tleská.", "Vlak stojí u lesa.", "Káva je na stole.", "Okolo lesa utíká vlk.", "Nela kouká na klokana."],
+ ["Dana jde do lesa.", "Dům má veliká okna.", "Medvídek jí med.", "David skládá velikou skládanku.", "Led je studený a voda teplá.", "Vlak jede do tunelu.", "Kam jde ta koza?", "Domino padá ze stolu.", "Sedím u okna a maluji."],
+ ["Karel má rád raky.", "Rak leze pozpátku.", "Krokodýl má velikou tlamu.", "Petr a Karel staví raketu.", "Strom roste u vody.", "Sestra krájí mrkev.", "Mrak letí nad lesem.", "Ráno si dám sýr.", "Králík utíká do nory.", "Markéta kreslí strom."],
+ ["Had leze do díry.", "Hana má hlad.", "Hodiny tikají na zdi.", "Hory jsou vysoké.", "Honza hledá hrad.", "Král sedí na trůnu.", "Hromada sena voní.", "Hrnek je plný vody.", "Had nemá ruku ani nohu.", "Hrozny jsou modré."],
+ ["Barbora má novou botu.", "Bum, bum, hraje buben.", "Bobr staví hráz.", "Brambory jsou ve sklepu.", "Ryby plavou blízko lodi.", "Balon letí do oblak.", "Beran má dva rohy.", "Zebra má bílé nohy.", "Kubu bolí zub.", "Boty jsou mokré od bláta."],
+ ["Cibule nevoní, ale je zdravá.", "Ovce má bílou vlnu.", "V noci svítí lampa.", "Slunce ráno vstává.", "Kluci kopou do balonu.", "Cukr je sladký.", "Cyril jede na kopec.", "Holubice sedí na lavici.", "Cink, cink, zvoní zvonek.", "Medvídek má velké srdce."],
+ ["Kočka čeká na mléko.", "Čáp má dlouhé nohy.", "Včela bzučí nad kytkou.", "Čokoláda je moc dobrá.", "Tatínek čte noviny.", "Klíč je pod čepicí.", "Babička plete čepici.", "Čaj je horký, počkej!", "Kluk kreslí čáru.", "Černá kočka sedí na lavičce."],
+ ["Šnek nosí domeček.", "Šála je dlouhá a pruhovaná.", "Myška našla kousek sýra.", "Liška má rezavý ocas.", "Hrušky jsou sladké.", "Náš papoušek umí pískat.", "Šimon píše úkol.", "Naše babička šije sukni.", "Švestky padají do koše.", "Košík je plný hrušek."],
+ ["Želva je pomalá, ale moudrá.", "Ježek hledá jablko.", "Židle stojí u stolu.", "Růže má trny.", "Žralok má ostré zuby.", "Nůžky leží na stole.", "Tužka píše modrou barvou.", "Lyže vezmeme na hory.", "Žába kvákala celou noc.", "Můžeš mi podat tužku?"],
+ ["Řeka teče pod mostem.", "Kuře zobe zrní.", "Tři kuřata hledají mámu.", "Bratr leze po žebříku.", "Dřevo hoří a praská.", "Dobrý den, pane řidiči!", "Petra vaří bramborovou polévku.", "Na dvoře kvoká slepice.", "Řekni mi pohádku.", "Kořen drží strom v zemi."],
+ ["Chléb voní po celé kuchyni.", "Duch straší na hradu.", "Hroch se koupe v řece.", "Chlapec chytá míč.", "Moucha lítá kolem lampy.", "Chytrá liška našla ořech.", "Kuchař míchá polévku.", "Chobotnice má osm chapadel.", "Maminka má ráda ticho.", "Chceš kousek koláče?"],
+ ["Žirafa okusuje listí ze stromu.", "Delfín je chytrý a rychlý.", "Filip fouká do bublin.", "Fotbal hrají kluci i holky.", "Telefon zvoní, haló!", "Flétna hraje tiše.", "Fanda má žlutou bundu.", "František fotí žirafu.", "Fuj, to je špinavá louže!", "Na fotce je celá rodina."],
+ ["Tygr má pruhy.", "Gorila sedí pod stromem.", "Olga hraje na kytaru.", "Magnet přitahuje hřebík.", "Guma smaže chybu.", "Glóbus je kulatý jako míč.", "Gabriela peče koláč.", "Tygr a gorila jsou kamarádi.", "Olga má gumové boty.", "Gepard je velmi rychlý."],
+ ["Loď veze uhlí přes moře.", "Kůň cválá po louce.", "Labuť má dlouhý krk.", "Oheň hřeje a svítí.", "Buď tiše, miminko spí.", "Pojď si hrát!", "Laň se pase na pasece.", "Zeď je vysoká a rovná.", "Chyť ten míč!", "Teď už musíme jít domů.", "Síť je plná ryb."],
+ ["Děda vypráví pohádku.", "Děti běží na hřiště.", "Měsíc svítí na město.", "Medvěd spí celou zimu.", "Květina kvete na okně.", "Pěna ve vaně šimrá.", "Věra našla čtyřlístek.", "Hvězdy svítí nad lesem.", "Sněhulák se na slunci rozpustil.", "Dědeček a babička jdou na výlet.", "Těším se na léto."],
+ ["Taxi zastavilo před domem.", "Saxofon hraje smutnou písničku.", "Max čte dlouhý text.", "Wafle jsou teplé a křupavé.", "William bydlí v Anglii.", "Alex hraje hokej.", "Xenie hraje na xylofon.", "Felix je černý kocour.", "Boxer nosí velké rukavice.", "Extra velká pizza je pro všechny."]
+];
+LEKCE.forEach((l,i)=>{l.vety=[...new Set(l.vety.concat(VETY_NAVIC[i]))];});
 const PRIBEHY = [
  {n:'Kočka Micka',i:'cat',v:['Micka je malá kočka.','Ráno pije mléko.','Potom honí klubíčko po celém domě.','Večer je unavená.','Micka spí v košíku.'],q:'Kde spí Micka?',a:['basket','deciduous-tree','automobile']},
  {n:'Ztracený míč',i:'soccer-ball',v:['Míla hledá svůj míč.','Není pod postelí.','Není ani na zahradě.','Pes Rek vrtí ocasem.','Míč má v boudě!'],q:'Kdo měl míč?',a:['dog','cat','horse']},

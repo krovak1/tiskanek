@@ -6,7 +6,7 @@ Android aplikace (mobil i tablet) pro děti: psaní a čtení **tiskacího** pí
 - **Slova** – psaní 129 slov od třípísmenných po sedmipísmenná: po písmenech → celé slovo se vzorem → samo na linky.
 - **Slabikář** – 30 lekcí: skládání slabik a čtení slov po slabikách s obloučky.
 - **Počítám** – číslice 0–10 (počítání klepáním, psaní), kolik jich je, najdi číslo, kde je víc, co chybí, sčítání, odčítání, tvary. Začíná do 5, po zvládnutí jde do 10.
-- **Čtu si** – slova s odkrývacím obrázkem, první věty podle lekcí slabikáře, věty s výběrem obrázku, 12 krátkých příběhů (jen z probraných písmen), 12 pohádek, přečti a najdi. Dítě nejdřív čte samo, hlas se odemkne potom.
+- **Čtu si** – slova s odkrývacím obrázkem, přes 360 prvních vět podle písmen celé abecedy, věty s výběrem obrázku, 12 krátkých příběhů (jen z probraných písmen), 12 pohádek, přečti a najdi. Dítě nejdřív čte samo, hlas se odemkne potom.
 - **Hraji si** – najdi písmeno, co začíná na…, slož slovo, pexeso.
 - **Pro rodiče** (za příkladem) – více dětí, postup, nastavení, připnutí obrazovky.
 
