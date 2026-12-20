@@ -168,7 +168,7 @@ let X;function pexeso(){const sl=bezDup([].concat(...poLekci().map(l=>l.slova)),
 akce.otoc=(i,b)=>{if(X.zam||b.classList.contains('on'))return;const c=X.k[i];b.classList.add('on');X.otoc.push([c,b]);rekni(c.z);if(X.otoc.length<2)return;
  const[[a,A1],[d,B1]]=X.otoc;X.otoc=[];if(a.p===d.p){A1.classList.add('par');B1.classList.add('par');cink(true);D().hv++;uloz();if(++X.ok===X.n){X.zam=true;const u=D();u.pex=(u.pex||0)+1;uloz();konfety();za(()=>{obr(lista('Pexeso')+`<div class="obsah" style="display:flex"><div class="stred" style="text-align:center"><div style="max-width:calc(var(--u)*28);margin:auto">${RAZITKO}</div><button class="tl" data-a="hra|pexeso">${I.znovu}Ještě jednou</button></div></div>`,hry);rekni(chvala());},1900);}}
  else{X.zam=true;za(()=>{A1.classList.remove('on');B1.classList.remove('on');X.zam=false;},1500);}};
-akce.kus=(s,b)=>{const w=H.w;if(H.j>=w.s.length)return;if(w.s[H.j]===s){const m=A.querySelectorAll('.mista span')[H.j++];m.innerHTML=barvy(s);b.style.visibility='hidden';if(H.j===w.s.length){rekni('S:'+s.toLowerCase(),w.t.toLowerCase());dobre();}else rekni('S:'+s.toLowerCase());}
+akce.kus=(s,b)=>{const w=H.w;if(H.j>=w.s.length)return;if(w.s[H.j]===s){const m=A.querySelectorAll('.mista>span')[H.j++];m.innerHTML=barvy(s);b.style.visibility='hidden';if(H.j===w.s.length){const M=$('.mista');setTimeout(()=>M.classList.add('cele'),650);rekni('S:'+s.toLowerCase(),w.t.toLowerCase());dobre(2600);}else rekni('S:'+s.toLowerCase());}
  else{H.chyb=true;b.classList.remove('ne');void b.offsetWidth;b.classList.add('ne');setTimeout(()=>b.classList.remove('ne'),400);cink(false);}};
 
 // ---------- počítání ----------
