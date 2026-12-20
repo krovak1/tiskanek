@@ -110,7 +110,7 @@ function vsechnyZvuky(){ // klíč -> text k namluvení
   l.slab.forEach(s=>d('S:'+s,s+'.'));l.slova.forEach(w=>{d(w.t.toLowerCase(),w.t+'.');w.s.forEach(s=>d('S:'+s.toLowerCase(),s+'.'));});
   l.vety.forEach(v=>{d('V:'+v,cista(v));casti(v).forEach(c=>d(c.t.toLowerCase(),c.t+'.'));});});
  VETY.forEach(v=>d('V:'+v.t,v.t));LEKCE.forEach(l=>l.o.forEach(o=>o&&d(o.t.toLowerCase(),o.t+'.')));
- [...PRIBEHY,...KRATKE].forEach(p=>{d('V:'+p.n,p.n+'.');d('V:'+p.q,p.q);p.v.forEach(v=>{d('V:'+v,v);casti(v).forEach(c=>d(c.t.toLowerCase(),c.t+'.'));});});
+ [...PRIBEHY,...KRATKE].forEach(p=>{d('V:'+p.n,p.n+'.');d('V:'+p.q,p.q);casti(p.q).forEach(c=>d(c.t.toLowerCase(),c.t+'.'));p.v.forEach(v=>{d('V:'+v,v);casti(v).forEach(c=>d(c.t.toLowerCase(),c.t+'.'));});});
  FRAZE.forEach(f=>d('F:'+f,f));CISLA.forEach((c,i)=>d('C:'+i,c+'.'));TVARY.forEach(t=>d('T:'+t[0],t[0]+'.'));
  return m;}
 function vsechnyObrazky(){const s=new Set(['owl','pencil','books','puzzle-piece','ear','eye','fox','hedgehog','rabbit','tiger','frog','elephant',...VECI]);LEKCE.forEach(l=>{l.o.forEach(o=>o&&o.i&&s.add(o.i));l.slova.forEach(w=>s.add(w.i));l.vety.forEach(v=>casti(v).forEach(c=>c.i&&s.add(c.i)));});VETY.forEach(v=>v.o.forEach(x=>s.add(x)));[...PRIBEHY,...KRATKE].forEach(p=>{s.add(p.i);p.a.forEach(x=>s.add(x));});return[...s];}
