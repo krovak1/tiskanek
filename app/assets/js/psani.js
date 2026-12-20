@@ -55,13 +55,13 @@ class Psani{
  tahHotov(){this.akt=null;this.k++;this.i=0;this.ink=[];
   if(this.k>=this.T.length){this.done=true;this.kresli();const L=this.T.reduce((a,t)=>a+(t.L||5),0);this.o.hotovo(this.ven>L*.12?2:3);}else this.o.tah&&this.o.tah();}
  nahoru(e){if(e.pointerId!==this.akt)return;this.akt=null;if(this.rezim!==3)this.ink=[];else if(this.o.zmena)this.o.zmena(this.ink.length);this.kresli();}
- shoda(T){ // volné psaní: po srovnání polohy a velikosti musí sedět místo i směr čar
+ shoda(T,volne){ // volné psaní: po srovnání polohy a velikosti musí sedět místo i směr čar
   const hust=P=>{const r=[P[0]];let z=0;for(let i=1;i<P.length;i++){let a=P[i-1],d=dist(a,P[i]);while(z+d>=2.5){const u=(2.5-z)/d;a=[a[0]+(P[i][0]-a[0])*u,a[1]+(P[i][1]-a[1])*u];r.push(a);d=dist(a,P[i]);z=0;}z+=d;}return r;};
   const smer=X=>X.map(t=>t.map((p,i)=>{const a=t[Math.max(0,i-3)],b=t[Math.min(t.length-1,i+3)];return dist(a,b)<3?[p[0],p[1],null]:[p[0],p[1],Math.atan2(b[1]-a[1],b[0]-a[0])];})).flat();
   const I=this.ink.filter(t=>t.length).map(hust),V=T.map(hust);if(!I.length)return null;
   const bb=P=>{const x=P.flat().map(p=>p[0]),y=P.flat().map(p=>p[1]);const a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y);return{x:(a+b)/2,y:(c+d)/2,w:b-a,h:d-c};};
-  const a=bb(I),b=bb(V),vel=Math.max(b.w,b.h),m=vel/Math.max(a.w,a.h,1);if(m>3||m<.4)return null;
-  const J=smer(I.map(t=>t.map(p=>[(p[0]-a.x)*m+b.x,(p[1]-a.y)*m+b.y]))),W=smer(V),q=this.o.tolerance||1,tol=vel*.12*q;
+  const a=bb(I),b=bb(V),vel=Math.max(b.w,b.h),m=vel/Math.max(a.w,a.h,1);if(volne?m>7||m<.25:m>3||m<.4)return null;
+  const J=smer(I.map(t=>t.map(p=>[(p[0]-a.x)*m+b.x,(p[1]-a.y)*m+b.y]))),W=smer(V),q=(this.o.tolerance||1)*(volne?1.22:1),tol=vel*.12*q;
   const uhel=(u,v)=>{if(u===null||v===null)return 0;let d=Math.abs(u-v)%Math.PI;return d>Math.PI/2?Math.PI-d:d;};
   const podil=(P,Q)=>P.filter(p=>Q.some(r=>dist(p,r)<tol&&uhel(p[2],r[2])<.62*q)).length/P.length;
   // každý tah předlohy musí mít svou čáru (jinak by prošlo E jako F nebo A bez příčky)
@@ -72,11 +72,14 @@ class Psani{
   const st=t=>{const x=t.map(p=>p[0]);return(Math.min(...x)+Math.max(...x))/2;},I=this.ink.slice().sort((a,b)=>st(a)-st(b)),k=I.length,puv=this.ink;
   if(k>n*6)return 1;const D=[Array(k+1).fill(null)];D[0][0]={c:0,h:[]};
   for(let i=0;i<n;i++){D.push(Array(k+1).fill(null));for(let a=0;a<k;a++){const z=D[i][a];if(!z)continue;
-   for(let b=a+1;b<=Math.min(k,a+6)&&k-b>=n-i-1;b++){this.ink=I.slice(a,b);const v=this.shoda(T[i]),c=z.c+(v?v.prum:0);if(!D[i+1][b]||D[i+1][b].c<c)D[i+1][b]={c,h:z.h.concat([{v,a,b}])};}}}
+   for(let b=a+1;b<=Math.min(k,a+6)&&k-b>=n-i-1;b++){this.ink=I.slice(a,b);const v=this.shoda(T[i],true),c=z.c+(v?v.prum:0);if(!D[i+1][b]||D[i+1][b].c<c)D[i+1][b]={c,h:z.h.concat([{v,a,b}])};}}}
   const N=D[n][k];this.ink=puv;if(!N){this.kresli();return 1;}
-  const dob=N.h.map(({v,a,b},i)=>{if(!v||v.z<.62||v.min<.35)return false;const sk=[...new Set(PODOBNA.filter(x=>x.includes(P[i])).flat())];if(!sk.length)return true;
-   this.ink=I.slice(a,b);const hor=sk.some(j=>{if(j===P[i])return false;const w=this.shoda(TAHY[j].map(body));return w&&w.prum>v.prum+.08;});this.ink=puv;return!hor;});
-  const spatne=dob.filter(x=>!x).length,ok=spatne===0;this.done=ok;this.kresli();return!ok?1:N.h.reduce((s,x)=>s+x.v.z,0)/n>=.86?3:2;}
+  // mírně: stačí přibližný tvar; přísně se hlídá jen zrcadlová záměna b/d/p/q; u delších slov smí jedno písmeno ujet
+  const stav=N.h.map(({v,a,b},i)=>{if(!v||v.z<.3)return'ne';const zrc='bdpq'.includes(P[i]),sk=zrc?[...'bdpq']:[...new Set(PODOBNA.filter(x=>x.includes(P[i])).flat())];
+   this.ink=I.slice(a,b);const jine=sk.some(j=>{if(j===P[i])return false;const w=this.shoda(TAHY[j].map(body),true);return w&&w.prum>v.prum+(zrc?.1:.3);});this.ink=puv;
+   return jine?(zrc?'zrcadlo':'ujelo'):v.z<.5||v.min<.2?'ujelo':'ok';});
+  const pr=N.h.reduce((s,x)=>s+(x.v?x.v.z:0),0)/n,uj=stav.filter(x=>x==='ujelo').length,ok=!stav.includes('ne')&&!stav.includes('zrcadlo')&&uj<=(n>3?1:0)&&pr>=.72;
+  this.done=ok;this.kresli();return!ok?1:!uj&&pr>=.8?3:2;}
  vyhodnot(){if(this.o.pismena)return this.vyhodnotSlovo();if(!this.ink.length)return 0;const v=this.shoda(this.T);let ok=!!v&&v.z>=.7&&v.min>=.45;
   if(ok&&this.o.znak)for(const sk of PODOBNA)if(sk.includes(this.o.znak))for(const j of sk)if(j!==this.o.znak){const w=this.shoda(TAHY[j].map(body));if(w&&w.prum>v.prum+.08)ok=false;}
   this.done=ok;this.kresli();return!ok?1:v.z>=.88?3:2;}
