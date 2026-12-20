@@ -9,7 +9,7 @@ function body(d){ // cesta -> body po ~1,5 jednotky
  r.L=L;return _cache[d]=r;}
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 
-const PODOBNA=['bdpqaog','EF','coe','38B','nhurm','OQ','CG','PRB','vuy','69','ij','TI','VU','S52Z'].map(x=>x.split(''));
+const PODOBNA=['bdpqaog','EF','coe','38B','nhurmp','OQ','CG','PRB','vuy','69','ij','TI','VU','S52Z'].map(x=>x.split(''));
 class Psani{
  constructor(el,tahy,rezim,o){ // o: {hotovo(hvezdy), tah(), volne, linky, tolerance}
   this.el=el;this.o=o;this.rezim=rezim;this.T=tahy.map(body);this.c=document.createElement('canvas');el.innerHTML='';el.appendChild(this.c);
@@ -67,7 +67,17 @@ class Psani{
   // každý tah předlohy musí mít svou čáru (jinak by prošlo E jako F nebo A bez příčky)
   let o=0;const tahy=V.map(t=>{const n=W.slice(o,o+=t.length);return podil(n,J);});
   const A=podil(W,J),B=podil(J,W);return{z:Math.min(A,B),prum:(A+B)/2+Math.min(...tahy)*.3,min:Math.min(...tahy)};}
- vyhodnot(){if(!this.ink.length)return 0;const v=this.shoda(this.T);let ok=!!v&&v.z>=.7&&v.min>=.45;
+ // rozdělí tahy zleva doprava na písmena tak, aby dohromady co nejlíp seděla, a každé ohodnotí zvlášť
+ vyhodnotSlovo(){const P=this.o.pismena,n=P.length,T=P.map(z=>TAHY[z].map(body));if(!this.ink.length)return 0;
+  const st=t=>{const x=t.map(p=>p[0]);return(Math.min(...x)+Math.max(...x))/2;},I=this.ink.slice().sort((a,b)=>st(a)-st(b)),k=I.length,puv=this.ink;
+  if(k>n*6)return 1;const D=[Array(k+1).fill(null)];D[0][0]={c:0,h:[]};
+  for(let i=0;i<n;i++){D.push(Array(k+1).fill(null));for(let a=0;a<k;a++){const z=D[i][a];if(!z)continue;
+   for(let b=a+1;b<=Math.min(k,a+6)&&k-b>=n-i-1;b++){this.ink=I.slice(a,b);const v=this.shoda(T[i]),c=z.c+(v?v.prum:0);if(!D[i+1][b]||D[i+1][b].c<c)D[i+1][b]={c,h:z.h.concat([{v,a,b}])};}}}
+  const N=D[n][k];this.ink=puv;if(!N){this.kresli();return 1;}
+  const dob=N.h.map(({v,a,b},i)=>{if(!v||v.z<.62||v.min<.35)return false;const sk=[...new Set(PODOBNA.filter(x=>x.includes(P[i])).flat())];if(!sk.length)return true;
+   this.ink=I.slice(a,b);const hor=sk.some(j=>{if(j===P[i])return false;const w=this.shoda(TAHY[j].map(body));return w&&w.prum>v.prum+.08;});this.ink=puv;return!hor;});
+  const spatne=dob.filter(x=>!x).length,ok=spatne===0;this.done=ok;this.kresli();return!ok?1:N.h.reduce((s,x)=>s+x.v.z,0)/n>=.86?3:2;}
+ vyhodnot(){if(this.o.pismena)return this.vyhodnotSlovo();if(!this.ink.length)return 0;const v=this.shoda(this.T);let ok=!!v&&v.z>=.7&&v.min>=.45;
   if(ok&&this.o.znak)for(const sk of PODOBNA)if(sk.includes(this.o.znak))for(const j of sk)if(j!==this.o.znak){const w=this.shoda(TAHY[j].map(body));if(w&&w.prum>v.prum+.08)ok=false;}
   this.done=ok;this.kresli();return!ok?1:v.z>=.88?3:2;}
  ukaz(){cancelAnimationFrame(this.raf);this.k=0;this.i=0;this.ink=[];this.akt=null;this.done=false;this.demo={k:0,i:0};let t0=0,ceka=0;
@@ -91,7 +101,7 @@ class Psani{
      const q=t[Math.min(Math.floor(n),t.length-1)];
      if(this.demo){x.fillStyle='#FFC73A';x.strokeStyle='#1F2A5A';x.lineWidth=2;x.beginPath();x.arc(q[0],q[1],10,0,7);x.fill();x.stroke();}
      else if(this.rezim===1||n===0){x.fillStyle='#FFC73A';x.strokeStyle='#1F2A5A';x.lineWidth=1.6;x.beginPath();x.arc(q[0],q[1],9,0,7);x.fill();x.stroke();
-      if(this.T.length>1){x.fillStyle='#1F2A5A';x.font='700 12px Andika';x.textAlign='center';x.textBaseline='middle';x.fillText(hot+1,q[0],q[1]+.8);}}
+      if(this.T.length>1&&!this.o.bezCisel){x.fillStyle='#1F2A5A';x.font='700 12px Andika';x.textAlign='center';x.textBaseline='middle';x.fillText(hot+1,q[0],q[1]+.8);}}
     }}
    this.ink.forEach(i=>this.cara(i,'rgba(31,42,90,.28)',5));
   }else this.ink.forEach(i=>this.cara(i,this.done?'#2FA36B':'#1F2A5A',W-4));}

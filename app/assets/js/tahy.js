@@ -74,6 +74,11 @@ const CVIKY=[
  ['Kolo',['M50 0C18 0 0 22 0 50C0 78 18 100 50 100C82 100 100 78 100 50C100 22 82 0 50 0']],
  ['Šnek',['M55 52C50 42 36 48 40 60C46 78 78 72 76 46C74 18 34 12 18 36C0 66 20 100 56 100C92 100 112 74 106 38']],
  ['Domeček',['M10 100V45','M10 45H90','M90 45V100','M90 100H10','M10 45L50 0L90 45']],
+ ['Čtverec',['M0 0V100H100V0H0']],
+ ['Trojúhelník',['M55 0L0 100H110L55 0']],
+ ['Obdélník',['M0 20V80H130V20H0']],
+ ['Srdce',['M55 25C45 -5 0 -5 0 32C0 62 35 82 55 100C75 82 110 62 110 32C110 -5 65 -5 55 25']],
+ ['Hvězda',['M22 100L55 0L88 100L0 38H110L22 100']],
 ];
 (function(){ // písmena s háčky a čárkami se skládají ze základu a znaménka
  const Z={carka:(x,y)=>`M${x+7} ${y}L${x-5} ${y+16}`,hacek:(x,y)=>`M${x-11} ${y}L${x} ${y+14}L${x+11} ${y}`,
@@ -82,7 +87,10 @@ const CVIKY=[
  const add=(n,z,k)=>{for(const c of n){const b=c.normalize('NFD')[0],t=TAHY[b].filter(x=>x[0]!=='.');
   TAHY[c]=t.concat(k==='apo'?[b==='d'?'M66 0L62 20':'M34 2L31 20']:[Z[k](S[b],c===c.toUpperCase()?-27:13)]);}};
  add('ÁÉÍÓÚÝáéíóúý',0,'carka');add('ČĎĚŇŘŠŤŽčěňřšž',0,'hacek');add('Ůů',0,'krouzek');add('ďť',0,'apo');
- const posun=(d,dx)=>d[0]==='.'?d:d.replace(/([MLC])([^MLCHV]+)/g,(m,p,n)=>p+n.trim().split(/\s+/).map((v,i)=>i%2?v:+v+dx).join(' ')).replace(/H([\d.-]+)/g,(m,v)=>'H'+(+v+dx));
+ const posun=(d,dx)=>d[0]==='.'?'.'+d.slice(1).split(' ').map((v,i)=>i?v:+v+dx).join(' '):d.replace(/([MLC])([^MLCHV]+)/g,(m,p,n)=>p+n.trim().split(/\s+/).map((v,i)=>i%2?v:+v+dx).join(' ')).replace(/H([\d.-]+)/g,(m,v)=>'H'+(+v+dx));
  const h=TAHY.h.map(d=>posun(d,0));
+ window.slozTahy=t=>{ // více písmen vedle sebe na jedné lince; vrací tahy a hranice písmen
+  let x=0;const out=[],pis=[];(t.match(/ch|./gi)||[]).flatMap(z=>TAHY[z]?[z]:[...z]).forEach(z=>{const T=TAHY[z],X=T.map(body).flat().map(p=>p[0]),a=Math.min(...X),b=Math.max(...X);
+   T.forEach(d=>out.push(posun(d,x-a)));pis.push(z);x+=b-a+27;});out.pismena=pis;return out;};
  TAHY['ch']=TAHY.c.concat(h.map(d=>posun(d,72)));TAHY['Ch']=TAHY.C.concat(h.map(d=>posun(d,92)));
 })();

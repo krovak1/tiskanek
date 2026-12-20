@@ -2,11 +2,12 @@
 
 Android aplikace (mobil i tablet) pro děti: psaní a čtení **tiskacího** písma. Bez reklam, plateb a internetu. Android 7+.
 
-- **Píšu** – velká a malá písmena s háčky a čárkami, číslice, uvolňovací čáry. Tři stupně: se šipkami → bez šipek → samostatně na linky.
-- **Slabikář** – 30 lekcí (písmeno, slabiky, slova, věty). Ve slovech jsou jen probraná písmena, neprobraná slova ve větách nahrazuje obrázek.
+- **Písmena** – velká a malá písmena s háčky a čárkami, číslice, čáry a tvary. Tři stupně: se šipkami → bez šipek → samostatně na linky.
+- **Slova** – psaní 129 slov od třípísmenných po sedmipísmenná: po písmenech → celé slovo se vzorem → samo na linky.
+- **Slabikář** – 30 lekcí: skládání slabik a čtení slov po slabikách s obloučky.
 - **Počítám** – číslice 0–10 (počítání klepáním, psaní), kolik jich je, najdi číslo, kde je víc, co chybí, sčítání, odčítání, tvary. Začíná do 5, po zvládnutí jde do 10.
-- **Čtu si** – slova s odkrývacím obrázkem, věty s výběrem obrázku, 12 krátkých příběhů (jen z probraných písmen), 12 pohádek, přečti a najdi. Dítě nejdřív čte samo, hlas se odemkne potom.
-- **Hraju si** – najdi písmeno, co začíná na…, slož slovo, pexeso, napiš slovo.
+- **Čtu si** – slova s odkrývacím obrázkem, první věty podle lekcí slabikáře, věty s výběrem obrázku, 12 krátkých příběhů (jen z probraných písmen), 12 pohádek, přečti a najdi. Dítě nejdřív čte samo, hlas se odemkne potom.
+- **Hraji si** – najdi písmeno, co začíná na…, slož slovo, pexeso.
 - **Pro rodiče** (za příkladem) – více dětí, postup, nastavení, připnutí obrazovky.
 
 ## Instalace
