@@ -82,15 +82,15 @@ let W;
 akce.znak=i=>{const f=SAD[zal],h=D().pis[f[i]]||0;pis({fr:f,i:+i,r:h>=3?1:h+1,zpet:pismena});};
 akce.cvik=i=>pis({fr:CVIKY.map((c,j)=>'k'+j),i:+i,r:1,cvik:true,zpet:pismena});
 function pis(w){W=w;const g=W.fr[W.i],t=W.cvik?CVIKY[+g.slice(1)][1]:TAHY[g];
- const hl=W.slovo?`<div class="slovoP">${img(W.slovo.i)}${W.fr.map((z,i)=>`<span class="${i<W.i?'h':i===W.i?'t':''}">${z}</span>`).join('')}</div>`:`<h1>${W.cvik?CVIKY[+g.slice(1)][0]:''}</h1>`;
+ const hl=W.slovo?`<div class="slovoP" style="${W.fr.length>6?'font-size:calc(var(--u)*3.1)':''}">${W.slovo.i?img(W.slovo.i):''}${W.fr.map((z,i)=>`<span class="${i<W.i?'h':i===W.i?'t':''}">${z}</span>`).join('')}</div>`:`<h1>${W.cvik?CVIKY[+g.slice(1)][0]:''}</h1>`;
  obr(`<div class="lista"><button class="ko" data-a="zpet" aria-label="Zpět">${I.zpet}</button>${hl}${W.cvik?'':`<button class="ko" data-a="rekni|${zvukZnaku(g)}" aria-label="Přečti písmeno">${I.zvuk}</button>`}</div>
 <div class="psani"><div class="platno"><div id="pl"></div>${W.r===3?`<div class="vzor">${mini(t,'#2B62C9')}</div>`:''}<div class="vysl" id="vysl" style="top:auto;pointer-events:none"></div></div>
 <div class="bok" id="bok">${bok()}</div></div>`,()=>W.zpet());
  P=new Psani($('#pl'),t,W.r,{znak:g,linky:!W.cvik,tolerance:S.nast.volno?1.4:1,tempo:W.cvik?1.5:1.1,tah:()=>cink2(),hotovo:konecZnaku});
- const uv=W.cvik?'F:Obtáhni čáru.':W.r===1?'F:Obtáhni písmeno prstem.':W.r===2?'F:Teď to zkus bez šipek.':'F:A teď úplně sám, jen na linky.';
+ const uv=W.cvik?'F:Obtáhni čáru.':W.r===1||W.jednou?'F:Obtáhni písmeno prstem.':W.r===2?'F:Teď to zkus bez šipek.':'F:A teď úplně sám, jen na linky.';
  if(W.slovo)rekni(zvukZnaku(g));else if(W.cvik)W.uv?0:rekni(uv);else rekni(zvukZnaku(g),...(W.uv===W.r?[]:[uv]));W.uv=W.r;}
 const cink2=()=>{try{ac&&cinkM()}catch(e){}};function cinkM(){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=720;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.13);}
-function bok(){const ur=W.cvik||W.slovo?'':[1,2,3].map(r=>`<button class="ur ${W.r===r?'on':''}" data-a="rezim|${r}" aria-label="${['Se šipkami','Bez šipek','Samostatně'][r-1]}">${I['u'+r]}</button>`).join('');
+function bok(){const ur=W.cvik||W.slovo||W.jednou?'':[1,2,3].map(r=>`<button class="ur ${W.r===r?'on':''}" data-a="rezim|${r}" aria-label="${['Se šipkami','Bez šipek','Samostatně'][r-1]}">${I['u'+r]}</button>`).join('');
  return ur+(W.r<3?`<button class="ko" data-a="ukaz" aria-label="Ukaž, jak se píše">${I.oko}</button>`:'')+`<button class="ko" data-a="smaz" aria-label="Znovu">${I.znovu}</button>`+(W.r===3?`<button class="ko ok" data-a="hodnot" aria-label="Hotovo">${I.ok}</button>`:`<button class="ko" data-a="dalsi" aria-label="Přeskočit">${I.dal}</button>`);}
 akce.rezim=r=>{W.r=+r;pis(W);};akce.ukaz=()=>{$('#vysl').innerHTML='';clearTimeout(cas);P.ukaz();};akce.smaz=()=>{clearTimeout(cas);$('#vysl').innerHTML='';$('#bok').innerHTML=bok();P.znovu();};
 akce.hodnot=()=>{if(!P.ink.length)return;if(P.done)return akce.dalsi();const h=P.vyhodnot();if(h>1)konecZnaku(h);else{cink(false);rekni('F:Zkus to ještě jednou.');za(()=>P&&P.znovu(),900);}};
@@ -100,7 +100,7 @@ function konecZnaku(h){const d=D(),g=W.fr[W.i];cink(true);
  $('#vysl').innerHTML=[1,2,3].map(i=>hve(i<=h,'hve')).join('');if(W.r===3||W.cvik)konfety();rekni(chvala());
  $('#bok').innerHTML=`<button class="ko" data-a="smaz" aria-label="Znovu">${I.znovu}</button><button class="ko ok" data-a="dalsi" aria-label="Dál">${I.dal}</button>`;}
 akce.dalsi=()=>{if(W.slovo){if(W.i<W.fr.length-1){W.i++;pis(W);}else W.konec();return;}
- if(!W.cvik&&W.r<3)W.r++;else{if(W.i+1>=W.fr.length){W.zpet();return;}W.i++;W.r=1;}pis(W);};
+ if(!W.cvik&&!W.jednou&&W.r<3)W.r++;else{if(W.i+1>=W.fr.length){W.zpet();return;}W.i++;if(!W.jednou)W.r=1;}pis(W);};
 
 // ---------- slabikář ----------
 const pary=p=>p==='Ch'?'Ch ch':p+' '+MAL(p);
@@ -117,14 +117,18 @@ akce.slovo=(k,b)=>{if(b.closest('.zam'))return;rekni(k);rozsvit(b);};akce.slabik
 akce.poslab=(i,b)=>{const w=L.slova[+i];rekni(...(w.s.length>1?w.s.map(s=>'S:'+s.toLowerCase()):[]),w.t.toLowerCase());rozsvit(b);};
 function stranka(){const T=['Písmeno','Slabiky','Slova','Věty'];let h='';
  if(st===0)h=`<div class="pisK">${L.p.map((p,j)=>{const o=L.o[j],sa=SAMO.includes(p);let t='';if(o){const q=o.t.toLowerCase().indexOf(MAL(p));t=`<button class="jako" data-a="slovo|${o.t.toLowerCase()}">${o.i?img(o.i):''}<span class="txt">${o.t.slice(0,q)}<b>${o.t.slice(q,q+p.length)}</b>${o.t.slice(q+p.length)}</span></button>`;}
-  return`<div><button class="velke ${sa?'s':''}" data-a="rekni|P:${p}">${pary(p)}</button>${L.p.length<3||o?t:''}<button class="tl" data-a="napis|${p}">${I.tuzka}Napsat</button></div>`;}).join('')}</div>`;
+  return`<div><button class="velke ${sa?'s':''}" data-a="rekni|P:${p}">${pary(p)}</button>${L.p.length<3||o?t:''}<div class="napsat"><button class="tl m" data-a="napis|${p}" aria-label="Napsat písmeno ${p}">${I.tuzka}${pary(p)}</button>${o?`<button class="tl" data-a="napisslovo|o|${j}" aria-label="Napsat slovo ${o.t}">${I.tuzka}<span class="txt">${o.t}</span></button>`:''}</div></div>`;}).join('')}</div>`;
  if(st===1)h=`<div class="slab">${L.slab.map(s=>`<button class="txt" data-a="slabika|${s}">${barvy(s)}</button>`).join('')}</div>`;
- if(st===2)h=`<div class="slova">${L.slova.map((w,i)=>`<button data-a="poslab|${i}">${img(w.i)}<span class="txt">${slabiky(w)}</span></button>`).join('')}</div>`;
+ if(st===2)h=`<div class="slova">${L.slova.map((w,i)=>`<div class="slovoK"><button data-a="poslab|${i}">${img(w.i)}<span class="txt">${slabiky(w)}</span></button><button class="ko hl tuz" data-a="napisslovo|s|${i}" aria-label="Napsat slovo ${w.t}">${I.tuzka}</button></div>`).join('')}</div>`;
  if(st===3)h=L.vety.map(veta).join('');
  obr(`<div class="lekce">${lista(T[st]+' – '+L.p.join(', '))}<div class="obsah"><div class="stred">${h}</div></div><div class="pata"><button class="ko" data-a="str|-1" aria-label="Předchozí strana">${I.zpet}</button><div class="tec">${T.map((x,i)=>`<i class="${i===st?'on':''}"></i>`).join('')}</div><button class="ko ${st===3?'ok':'hl'}" data-a="str|1" aria-label="Další strana">${st===3?I.ok:I.dal}</button></div></div>`,slabikar);
  if(st===0&&!L.ticho)rekni('P:'+L.p[0]);L.ticho=false;}
 akce.str=s=>{ticho();st+=+s;if(st<0)return slabikar();if(st>3){const d=D();if(!d.lek[L.i]){d.lek[L.i]=1;d.hv+=3;uloz();}cink(true);rekni('F:Hotovo! Získáváš hvězdu.');slabikar();konfety();return;}stranka();};
-akce.napis=p=>pis({fr:[VEL(p),MAL(p)],i:0,r:1,zpet:()=>{st=0;L.ticho=true;stranka();}});
+// ve slabikáři se píše každé písmeno jednou: bez šipek, se světlým vzorem
+const naStranku=()=>{L.ticho=true;stranka();};
+akce.napis=p=>pis({fr:[VEL(p),MAL(p)],i:0,r:2,jednou:true,zpet:naStranku});
+const pismenaSlova=t=>S.nast.verz?t.toUpperCase().split(''):t.match(/ch|./gi);
+akce.napisslovo=(k,i)=>{const w=k==='o'?L.o[+i]:L.slova[+i];pis({fr:pismenaSlova(w.t),i:0,r:2,slovo:w,zpet:naStranku,konec:naStranku});};
 
 // ---------- hry ----------
 const HRY=[['najdi','Najdi písmeno','ear'],['zacina','Co začíná na…?','red-apple'],['sloz','Slož slovo','puzzle-piece'],['pexeso','Pexeso','butterfly'],['napis','Napiš slovo','pencil']];
