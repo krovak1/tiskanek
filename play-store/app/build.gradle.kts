@@ -21,7 +21,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            manifest.srcFile("../../app/AndroidManifest.xml")
+            manifest.srcFile("src/main/AndroidManifest.xml")
             java.srcDirs("../../app/java")
             res.srcDirs("../../app/res")
             assets.srcDirs("../../app/assets")
