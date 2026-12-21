@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: false
 jobs:
   sestav:
     runs-on: ubuntu-24.04
@@ -13,20 +16,24 @@ jobs:
       HESLO: ${{ secrets.TISKANEK_HESLO }}
     steps:
       - uses: actions/checkout@v5
-      - name: Podpisový klíč
+      - name: Podpisovy klic
         id: klic
         run: |
-          if [ -z "$KLIC" ] || [ -z "$HESLO" ]; then echo "::warning::Chybí Secrets TISKANEK_KLIC a TISKANEK_HESLO, APK se nesestaví."; exit 0; fi
+          if [ -z $KLIC ] || [ -z $HESLO ]; then echo ::warning::Chybi Secrets TISKANEK_KLIC a TISKANEK_HESLO, APK se nesestavi.; exit 0; fi
           bash nastroje/klic-z-githubu.sh
-          echo "mam=ano" >> "$GITHUB_OUTPUT"
+          echo mam=ano >> $GITHUB_OUTPUT
       - if: steps.klic.outputs.mam == 'ano'
         run: sudo apt-get update && sudo apt-get install -y aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless
       - if: steps.klic.outputs.mam == 'ano'
         run: bash sestav-apk.sh
-      - name: Vydání
+      - name: Vydani
         if: steps.klic.outputs.mam == 'ano'
-        env: {GH_TOKEN: "${{ github.token }}"}
+        env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           V=$(tr -d '[:space:]' < VERSION)
-          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --target "$GITHUB_SHA" --title "Tiskánek $V" --notes "Stáhněte APK do mobilu nebo tabletu a otevřete ho."
-          gh release upload "v$V" "vystup/Tiskanek-$V.apk" --clobber
+          if gh release view v$V >/dev/null 2>&1; then
+            echo "Vydani v$V uz existuje (nelze mu pridat soubory). Zvys cislo ve VERSION a nahraj znovu."; exit 1
+          fi
+          gh release create v$V --draft --target $GITHUB_SHA --title "Tiskánek $V" --notes 'Stahnete APK do mobilu nebo tabletu a otevrete ho.'
+          gh release upload v$V vystup/Tiskanek-$V.apk --clobber
+          gh release edit v$V --draft=false

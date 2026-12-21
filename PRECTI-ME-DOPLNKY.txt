@@ -1,0 +1,17 @@
+TISKANEK - doplnky (novy dabing + skripty pro Fedoru)
+
+Obsah teto slozky zkopiruj DO slozky tiskanek (tam, kde je app/, nastroje/ a VERSION; ma pretit VERSION, nastroje/ a .github/).
+
+  bash dabing.sh              jen namluvi dabing (zdarma, hlas Vlasta, asi 15-30 minut, hotove zvuky preskakuje)
+  bash sestav-lokalne.sh      sestavi APK u tebe: vystup/Tiskanek-<verze>.apk  (poprve stahne Android SDK, ~1 GB)
+                               parametr "instaluj" ho nahraje do telefonu pres USB
+  bash nahraj-na-github.sh    namluvi, nahraje na GitHub (krovak1/tiskanek) a GitHub sestavi APK do Releases
+
+Podpisovy klic: skripty hledaji klic/tiskanek.jks + klic/heslo.txt ve slozce projektu nebo v ~/tiskanek-klic.
+Mas-li klic ze stareho zipu (Tiskanek-1.1.1.zip), dej slozku klic/ do projektu - tim pujde nova verze instalovat pres starou.
+Jinak skript nabidne vytvoreni noveho klice (a starou aplikaci pak musis v telefonu nejdriv odinstalovat).
+
+VERSION je zvysena na 1.5.0, protoze vydani v1.4.0 uz na GitHubu existuje.
+Workflow .github/workflows/apk.yml ted vydani nejdriv vytvori jako koncept, nahraje APK a pak ho zverejni.
+Parametr "bez-dabingu" u sestav-lokalne.sh a nahraj-na-github.sh namluvani preskoci.
+Doladeni hlasu: export HLAS_RYCHLOST=-12%  HLAS_VYSKA=+3Hz    jiny hlas: export HLAS_VOICE=cs-CZ-AntoninNeural
