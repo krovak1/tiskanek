@@ -1,0 +1,55 @@
+name: AAB pro Google Play
+
+on:
+  push:
+    branches: [play-store]
+    paths:
+      - 'play-store/**'
+      - 'app/**'
+      - 'VERSION'
+      - '.github/workflows/aab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sestav:
+    runs-on: ubuntu-24.04
+    env:
+      KLIC: ${{ secrets.TISKANEK_KLIC }}
+      HESLO: ${{ secrets.TISKANEK_HESLO }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Podpisový klíč
+        run: |
+          if [ -z "$KLIC" ] || [ -z "$HESLO" ]; then
+            echo "::error::Chybí Secrets TISKANEK_KLIC nebo TISKANEK_HESLO."
+            exit 1
+          fi
+          bash nastroje/klic-z-githubu.sh
+          HESLO_CISTE=$(tr -d '[:space:]' < klic/heslo.txt)
+          ALIAS=$(keytool -list -keystore klic/tiskanek.jks -storepass:file klic/heslo.txt | awk -F, '/PrivateKeyEntry/ {print $1; exit}')
+          test -n "$ALIAS"
+          echo "TISKANEK_HESLO=$HESLO_CISTE" >> "$GITHUB_ENV"
+          echo "TISKANEK_ALIAS=$ALIAS" >> "$GITHUB_ENV"
+
+      - name: Sestavit podepsaný AAB
+        run: gradle -p play-store bundleRelease --no-daemon
+
+      - name: Uložit AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tiskanek-AAB
+          path: play-store/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
