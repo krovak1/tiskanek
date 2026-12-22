@@ -35,6 +35,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           bash nastroje/produkce.sh
       - name: Podepsat původním klíčem Tiskánka
+        id: podpis
         env:
           KLIC: ${{ secrets.TISKANEK_KLIC }}
           HESLO: ${{ secrets.TISKANEK_HESLO }}
@@ -50,10 +51,11 @@ jobs:
           grep -F "package: name='cz.krovak.tiskanek' " "$RUNNER_TEMP/info"
           grep -F "launchable-activity: name='cz.krovak.tiskanek.MainActivity'" "$RUNNER_TEMP/info"
           unzip -tq "$APK"
+          echo "soubor=$APK" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: Tiskanek-Android
-          path: vystup/*.apk
+          path: ${{ steps.podpis.outputs.soubor }}
           if-no-files-found: error
   vydat:
     needs: sestav
