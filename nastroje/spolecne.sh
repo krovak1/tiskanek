@@ -16,11 +16,25 @@ zkontroluj_slozku() {
 }
 
 dabing() {
-  dnf_kdyz_chybi node nodejs
-  dnf_kdyz_chybi python3 python3
-  [ -d "$VENV" ] || python3 -m venv "$VENV"
-  "$VENV/bin/python" -m pip install edge-tts
-  "$VENV/bin/python" "$ROOT/nastroje/namluv_edge.py" "$@"
+  echo "== Dabing (prirozeny hlas, hotove zvuky se preskakuji)"
+  dnf_kdyz_chybi curl curl
+  command -v node >/dev/null 2>&1 || sudo dnf install -y nodejs
+  if ! ffmpeg -hide_banner -encoders 2>/dev/null | grep libmp3lame >/dev/null; then
+    echo "Potrebuji plny ffmpeg s MP3 (RPM Fusion)."
+    sudo dnf install -y https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm
+    sudo dnf install -y ffmpeg --allowerasing
+  fi
+  local PY=""
+  for p in python3.13 python3.12 python3.11; do
+    command -v $p >/dev/null 2>&1 || sudo dnf install -y $p || true
+    if command -v $p >/dev/null 2>&1; then PY=$p; break; fi
+  done
+  [ -n "$PY" ] || PY=python3
+  [ -d $VENV ] || $PY -m venv $VENV
+  source $VENV/bin/activate
+  python -c "import edge_tts, numpy" 2>/dev/null || pip install edge-tts numpy
+  mkdir -p "$ROOT/app/assets/zvuk"
+  python "$ROOT/nastroje/namluv_cloud.py" || echo "Dabing je neúplný. Původní seznam nahrávek zůstal zachovaný. Spusť dabing znovu."
 }
 
 najdi_klic() { # klic z projektu (klic/) nebo z ~/tiskanek-klic

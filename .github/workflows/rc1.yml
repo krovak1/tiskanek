@@ -1,0 +1,67 @@
+name: Tiskánek 4.0 RC1
+on:
+  push:
+    branches: [developer]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  kontrola:
+    if: contains(github.event.head_commit.message, '[RC1]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Zkontrolovat lekce, čtení, tisk a zálohy
+        run: |
+          node nastroje/kontrola.js
+          node nastroje/test-cteni.js
+          test "$(ls app/assets/kniha/*.webp | wc -l)" = 50
+      - name: Nástroje pro předčítání
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install 'edge-tts>=7.2.3,<8' numpy playwright
+      - uses: actions/cache/restore@v4
+        with:
+          path: app/assets/zvuk/z*.mp3
+          key: vlasta-v1-${{ github.run_id }}
+          restore-keys: vlasta-v1-
+      - name: Obnovit offline dabing
+        run: python nastroje/namluv_cloud.py
+      - uses: actions/cache/restore@v4
+        with:
+          path: app/assets/predcitani
+          key: cteni-v1-${{ hashFiles('app/assets/js/data.js','nastroje/predcitani.py') }}
+          restore-keys: cteni-v1-
+      - name: Vytvořit časové značky slov a nahrávky Vlasty
+        run: python nastroje/predcitani.py
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('app/assets/predcitani/*.mp3') != ''
+        with:
+          path: app/assets/predcitani
+          key: cteni-v1-${{ hashFiles('app/assets/js/data.js','nastroje/predcitani.py') }}-${{ github.run_id }}
+      - name: Čtečka a rozvržení v Chrome
+        run: python nastroje/test-kniha.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nahledy
+          path: nahledy/*.png
+      - name: Sestavit a ověřit APK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          bash nastroje/rc1-apk.sh
+          cd vystup
+          zip -q Tiskanek-4.0-RC1.zip Tiskanek-4.0-RC1.apk
+          sha256sum Tiskanek-4.0-RC1.{apk,zip} > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tiskanek-4.0-RC1
+          path: vystup/Tiskanek-4.0-RC1.apk
+          if-no-files-found: error

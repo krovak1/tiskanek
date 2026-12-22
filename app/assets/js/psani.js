@@ -62,7 +62,8 @@ class Psani{
   const bb=P=>{const x=P.flat().map(p=>p[0]),y=P.flat().map(p=>p[1]);const a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),d=Math.max(...y);return{x:(a+b)/2,y:(c+d)/2,w:b-a,h:d-c};};
   const a=bb(I),b=bb(V),vel=Math.max(b.w,b.h),m=vel/Math.max(a.w,a.h,1);if(volne?m>7||m<.25:m>3||m<.4)return null;
   const J=smer(I.map(t=>t.map(p=>[(p[0]-a.x)*m+b.x,(p[1]-a.y)*m+b.y]))),W=smer(V),q=(this.o.tolerance||1)*(volne?1.22:1),tol=vel*.12*q;
-  const uhel=(u,v)=>{if(u===null||v===null)return 0;let d=Math.abs(u-v)%Math.PI;return d>Math.PI/2?Math.PI-d:d;};
+  const uhel=(u,v)=>{if(u===null||v===null)return 0;// Rozdíl 180° je opačný tah, nikoli shodná čára.
+   const d=Math.abs(u-v);return Math.min(d,2*Math.PI-d);};
   const podil=(P,Q)=>P.filter(p=>Q.some(r=>dist(p,r)<tol&&uhel(p[2],r[2])<.62*q)).length/P.length;
   // každý tah předlohy musí mít svou čáru (jinak by prošlo E jako F nebo A bez příčky)
   let o=0;const tahy=V.map(t=>{const n=W.slice(o,o+=t.length);return podil(n,J);});

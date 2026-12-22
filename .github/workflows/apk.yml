@@ -4,36 +4,79 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: apk
   cancel-in-progress: false
 jobs:
   sestav:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    env:
-      KLIC: ${{ secrets.TISKANEK_KLIC }}
-      HESLO: ${{ secrets.TISKANEK_HESLO }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v5
-      - name: Podpisovy klic
-        id: klic
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Převzít ověřený hlas Vlasty
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z $KLIC ] || [ -z $HESLO ]; then echo ::warning::Chybi Secrets TISKANEK_KLIC a TISKANEK_HESLO, APK se nesestavi.; exit 0; fi
+          gh release download v4.0-rc1 --pattern Tiskanek-4.0-RC1.apk --dir "$RUNNER_TEMP"
+          python3 nastroje/hlas-4.py "$RUNNER_TEMP/Tiskanek-4.0-RC1.apk"
+      - name: Otestovat výslovnostní tempo, slova a ovládání
+        run: |
+          node nastroje/kontrola.js
+          node nastroje/test-cteni.js
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install playwright
+          "$RUNNER_TEMP/venv/bin/python" nastroje/test-kniha.py
+      - name: Sestavit produkční APK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          bash nastroje/produkce.sh
+      - name: Podepsat původním klíčem Tiskánka
+        env:
+          KLIC: ${{ secrets.TISKANEK_KLIC }}
+          HESLO: ${{ secrets.TISKANEK_HESLO }}
+        run: |
+          set -euo pipefail
           bash nastroje/klic-z-githubu.sh
-          echo mam=ano >> $GITHUB_OUTPUT
-      - if: steps.klic.outputs.mam == 'ano'
-        run: sudo apt-get update && sudo apt-get install -y aapt apksigner zipalign dalvik-exchange libandroid-23-java default-jdk-headless
-      - if: steps.klic.outputs.mam == 'ano'
-        run: bash sestav-apk.sh
-      - name: Vydani
-        if: steps.klic.outputs.mam == 'ano'
-        env: {GH_TOKEN: '${{ github.token }}'}
+          unset KLIC HESLO
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          APK="vystup/Tiskanek-$(cat vystup/verze).apk"
+          "$BT/apksigner" sign --ks klic/tiskanek.jks --ks-pass file:klic/heslo.txt --out "$APK" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --verbose "$APK"
+          "$BT/aapt" dump badging "$APK" > "$RUNNER_TEMP/info"
+          grep -F "package: name='cz.krovak.tiskanek' " "$RUNNER_TEMP/info"
+          grep -F "launchable-activity: name='cz.krovak.tiskanek.MainActivity'" "$RUNNER_TEMP/info"
+          unzip -tq "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tiskanek-Android
+          path: vystup/*.apk
+          if-no-files-found: error
+  vydat:
+    needs: sestav
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Tiskanek-Android
+      - name: Publikovat stabilní verzi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          V=$(tr -d '[:space:]' < VERSION)
-          if gh release view v$V >/dev/null 2>&1; then
-            echo "Vydani v$V uz existuje (nelze mu pridat soubory). Zvys cislo ve VERSION a nahraj znovu."; exit 1
-          fi
-          gh release create v$V --draft --target $GITHUB_SHA --title "Tiskánek $V" --notes 'Stahnete APK do mobilu nebo tabletu a otevrete ho.'
-          gh release upload v$V vystup/Tiskanek-$V.apk --clobber
-          gh release edit v$V --draft=false
+          set -euo pipefail
+          APK=$(echo Tiskanek-*.apk)
+          V=${APK#Tiskanek-}
+          V=${V%.apk}
+          [[ "$V" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]
+          zip -q "Tiskanek-$V.zip" "$APK"
+          sha256sum "$APK" "Tiskanek-$V.zip" > SHA256SUMS.txt
+          gh release create "v$V" --target "$GITHUB_SHA" --latest --title "Tiskánek $V" \
+            --notes 'Stabilní verze pro Android. Obsahuje 50 ilustrovaných pohádek, předčítání se zvýrazněním slov, zálohy pokroku a tisk. Vlasta mluví o 5 % rychleji a začíná až o 40 ms dříve. APK můžete nainstalovat přes běžnou verzi Tiskánka. Z oddělené RC1 přeneste postup pomocí zálohy v části Pro rodiče.' \
+            "$APK" "Tiskanek-$V.zip" SHA256SUMS.txt
+          gh release view "v$V" --json url,isPrerelease,isDraft,assets --jq '{url,isPrerelease,isDraft,files:[.assets[].url]}'
