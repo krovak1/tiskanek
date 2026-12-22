@@ -31,12 +31,15 @@ with sync_playwright() as pw:
         for action in ['pismena','slabikar','slova','ctu','hry','pocty','vyzva','odmeny','mazlicek','mapa']:
             tap(action)
             assert page.evaluate('document.querySelector("#app").scrollWidth<=innerWidth+2'),action
+            if action=='pocty':
+                assert page.evaluate("Array.from(document.querySelectorAll('.pocM .raz')).every(e=>e.scrollWidth<=e.parentElement.clientWidth+2)")
             if w==360:
                 page.screenshot(path=shot/f'{action}.png')
             tap('zpet')
     page.set_viewport_size({'width':360,'height':740})
     tap('ctu')
     tap('pohadky')
+    page.evaluate("Promise.all(Array.from(document.querySelectorAll('.obal')).slice(0,12).map(img=>img.decode())).then(()=>true)")
     page.screenshot(path=shot/"police.png")
     assert page.locator('.obal').count()==50
     tap('kniha|0')

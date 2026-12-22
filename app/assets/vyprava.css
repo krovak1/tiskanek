@@ -106,3 +106,18 @@ button:active:not(.malba){transform:translateY(3px);filter:brightness(.95)}
 .obsah .hryM,.obsah .sesM,.obsah .pocM{grid-auto-rows:minmax(154px,1fr)}
 .obsah .pocM .ob{min-width:76px}
 @media(min-width:700px){.obsah .poh{grid-template-columns:repeat(auto-fill,minmax(204px,1fr))}}
+.obsah .pocM .karta .ob .raz{font-size:clamp(20px,4.2vmin,26px)!important;letter-spacing:0;white-space:nowrap;line-height:1.15}
+.obsah .pocM .karta .ob{width:84px;min-height:54px}
+.kniha{overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:100%}
+.kniha::before{content:"";position:absolute;inset:-30px;background:var(--obrazek) center/cover;filter:blur(19px) brightness(.66);z-index:-1}
+.kniha header{grid-row:1;grid-column:1/-1}
+.kniha .malba{position:relative;grid-row:2;grid-column:1;min-width:0;min-height:0;z-index:auto;background:none}
+.kniha .malba img{object-fit:contain;object-position:center;filter:drop-shadow(0 6px 12px #11244255)}
+.kniha .listKnihy{grid-row:3;grid-column:1;justify-self:center}
+.kniha.cela .malba{grid-area:1/1/-1/-1}
+@media(orientation:landscape){
+ .kniha{grid-template-columns:52% 48%;grid-template-rows:auto minmax(0,1fr)}
+ .kniha .listKnihy{grid-area:2/2;align-self:center;width:95%;margin:0;max-height:98%;overflow:auto}
+ .kniha .malba{padding:0 6px 6px}
+ .kniha .radekKnihy{max-height:30vh}
+}

@@ -65,7 +65,7 @@ function prectiRadek(r,j,k=0){
   if(!platne())return;
   if(j+1<r.p.v.length)return prectiRadek(r,j+1);
   cancelAnimationFrame(r.raf);
-  vyznac(r,-1);r.konec=true;A.querySelector('.kniha').classList.remove('cela');stavKnihy(r);
+  vyznac(r,-1);r.konec=true;A.querySelector('.kniha').classList.remove('cela');const malba=A.querySelector('.malba');malba.setAttribute('aria-pressed','false');malba.setAttribute('aria-label','Zvětšit ilustraci');stavKnihy(r);
  };
  // Starší nebo neúplná sada může přehrát jednotlivé slovní nahrávky.
  function poSlovech(){
@@ -87,7 +87,7 @@ function prectiRadek(r,j,k=0){
 akce.kniha=i=>{
  ticho();vyb='P';
  const p=PRIBEHY[+i];
- obr(`<article class="kniha">
+ obr(`<article class="kniha" style="--obrazek:url(kniha/${i}.webp)">
  <button class="malba" data-a="zvetsit" aria-label="Zvětšit ilustraci" aria-pressed="false"><img src="kniha/${i}.webp" alt="${esc(p.n)}"></button>
  <header><button data-a="zpet" aria-label="Zpět do knihovny">‹</button><h1>${esc(p.n)}</h1><button data-a="poh|${i}">Čtu sám</button></header>
  <section class="listKnihy">
