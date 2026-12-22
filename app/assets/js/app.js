@@ -53,14 +53,11 @@ A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.dis
 const lista=(t,p='',hv=true)=>`<div class="lista"><button class="ko" data-a="zpet" aria-label="Zpět">${I.zpet}</button><h1>${t}</h1>${p}${hv?`<div class="hv">${hve(1)}${D().hv}</div>`:''}</div>`;
 akce.zpet=()=>window.zpet();akce.rekni=k=>rekni(k);
 
-function domu(){const d=D();obr(`<div class="lista"><button class="ko" data-a="kdo" aria-label="Kdo si hraje">${img(d.z)}</button><h1>${d.j?esc(d.j):'Tiskánek'}</h1><div class="hv">${hve(1)}${d.hv}</div><button class="ko" data-a="brana" aria-label="Pro rodiče">${I.rod}</button></div>
-<div class="domu"><button class="hrdina" data-a="rekni|F:Ahoj! Co dnes budeme dělat?" aria-label="Tiskánek">${RAZITKO}</button><div class="karty">
-<button class="karta k1" data-a="pismena"><span class="ob"><span class="raz">A<i>a</i></span>${img('pencil')}</span>Písmena</button>
-<button class="karta k6" data-a="slova"><span class="ob"><span class="raz">p<i>e</i>s</span></span>Slova</button>
-<button class="karta k2" data-a="slabikar"><span class="ob"><span class="raz">m<i>á</i></span>${img('books')}</span>Slabikář</button>
-<button class="karta k5" data-a="pocty"><span class="ob"><span class="raz cis">1<i>2</i>3</span></span>Počítám</button>
-<button class="karta k3" data-a="hry"><span class="ob">${img('puzzle-piece')}</span>Hraji si</button>
-<button class="karta k4" data-a="ctu"><span class="ob">${img('owl')}</span>Čtu si</button></div></div>`);}
+function domu(){const d=D(), hot=Object.values(d.lek||{}).filter(x=>Number(x)>0).length;
+ const svety=[['k1','pismena','A a','pencil','Písmenková země','Písmena a psaní'],['k2','slabikar','MA','books','Slabikový vláček','Čtení po slabikách'],['k6','slova','PES','pencil','Království slov','Piš celá slova'],['k4','ctu','','owl','Kouzelná knihovna','Věty a pohádky'],['k3','hry','','puzzle-piece','Herní svět','Uč se hraním'],['k5','pocty','123','','Svět čísel','Počítej a objevuj']];
+ obr(`<div class="lista dom-hlavicka"><button class="ko" data-a="kdo" aria-label="Kdo si hraje">${img(d.z)}</button><h1>Tiskánek</h1><div class="hv">${hve(1)}${d.hv}</div><button class="ko" data-a="brana" aria-label="Pro rodiče">${I.rod}</button></div>
+ <main class="domu dobrodruzstvi"><div class="uvodni"><button class="hrdina" data-a="rekni|F:Ahoj! Co dnes budeme dělat?" aria-label="Poslechni si Tiskánka">${RAZITKO}</button><div class="uvodni-text"><h2>${d.j?'Ahoj, '+esc(d.j)+'!':'Ahoj, malý čtenáři!'}</h2><p>Kam se dnes vydáme?</p><div class="cesta"><span>Moje cesta slabikářem</span><strong>${hot} / ${LEKCE.length}</strong><div class="cesta-pruh" role="progressbar" aria-label="Dokončené lekce" aria-valuenow="${Math.min(hot,LEKCE.length)}" aria-valuemin="0" aria-valuemax="${LEKCE.length}"><i style="width:${Math.min(100,hot/LEKCE.length*100)}%"></i></div></div></div></div>
+ <div class="karty svety">${svety.map(([k,ak,z,o,t,p])=>`<button class="karta ${k}" data-a="${ak}"><span class="ob">${z?`<span class="raz">${z}</span>`:''}${o?img(o):''}</span><span class="svet-nazev">${t}</span><small>${p}</small></button>`).join('')}</div></main>`);}
 const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 akce.kdo=()=>{if(S.deti.length<2){rekni('F:Ahoj! Co dnes budeme dělat?');return;}obr(lista('Kdo si hraje?','',false)+`<div class="obsah"><div class="volby">${S.deti.map((d,i)=>`<button data-a="vyber|${i}" style="flex-direction:column;font-size:calc(var(--u)*3)">${img(d.z)}${esc(d.j)}</button>`).join('')}</div></div>`,domu);};
 akce.vyber=i=>{S.akt=+i;uloz();domu();};
