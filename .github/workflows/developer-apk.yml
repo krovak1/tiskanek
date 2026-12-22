@@ -1,0 +1,75 @@
+name: Tiskánek TEST
+on:
+  push:
+    branches: [developer]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tiskanek-test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Zkontrolovat lekce, čtení, tisk a zálohy
+        run: |
+          node nastroje/kontrola.js
+          node nastroje/test-cteni.js
+      - name: Sestavit a ověřit testovací APK se stávajícím zvukem
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          bash nastroje/developer-apk.sh nahled
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tiskanek-TEST-nahled
+          path: vystup/Tiskanek-TEST-nahled.apk
+          if-no-files-found: error
+      - name: Připravit nástroje pro Vlastu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install edge-tts numpy
+      - uses: actions/cache/restore@v4
+        with:
+          path: app/assets/zvuk/z*.mp3
+          key: vlasta-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: vlasta-v1-
+      - name: Doplnit pouze chybějící nahrávky
+        id: dabing
+        timeout-minutes: 80
+        run: python nastroje/namluv_cloud.py
+      - uses: actions/cache/save@v4
+        if: always() && steps.dabing.outcome != 'skipped'
+        with:
+          path: app/assets/zvuk/z*.mp3
+          key: vlasta-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Ověřit každou položku dabingu a sestavit finální test
+        run: |
+          node - <<'JS'
+          const fs=require('fs'),vm=require('vm');
+          const zvuky=vm.runInNewContext(fs.readFileSync('app/assets/js/zvuky.js','utf8')+';ZVUKY');
+          const keys=Object.keys(require('./app/assets/js/data.js').vsechnyZvuky());
+          for(const k of keys)if(!zvuky[k]||!fs.statSync('app/assets/zvuk/'+zvuky[k]+'.mp3').size)throw Error(k);
+          console.log(keys.length,'ověřených nahrávek');
+          JS
+          bash nastroje/developer-apk.sh Vlasta
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tiskanek-TEST-Vlasta
+          path: vystup/Tiskanek-TEST-Vlasta.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tiskanek-dabing
+          path: |
+            app/assets/zvuk/*.mp3
+            app/assets/js/zvuky.js
+          if-no-files-found: error
