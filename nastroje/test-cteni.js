@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const root=__dirname+'/../app/assets/js/';
 const app={addEventListener(){}},quiz={scrollIntoView(){},insertAdjacentHTML(){}};
 const context=vm.createContext({
- assert,console,window:{},setTimeout,clearTimeout,
+ assert,console,window:{},setTimeout,clearTimeout,clearInterval,
  document:{createElementNS:()=>({}),querySelector:s=>s==='#otaz'?quiz:app,addEventListener(){}},
  Audio:class{pause(){}}, ZVUKY:{}
 });
@@ -38,5 +38,14 @@ vm.runInContext(`
  });
  assert.equal(D().hv,150);
  assert(prehledCteni(D()).includes('98 z 100'));
+ const tah=[[0,0],[0,100]], hodnot=(body,vzor)=>Psani.prototype.shoda.call({ink:[body],o:{}},[vzor]).z;
+ assert(hodnot(tah,tah)>.95);
+ assert(hodnot([...tah].reverse(),tah)<.1);
+ assert(hodnot([[100,0],[0,1]],[[100,0],[0,-1]])>.95);
+ D().j="<Eva>";
+ assert(tiskObsah("diplom",0).includes("&#60;Eva&#62;"));
+ LEKCE.forEach((l,i)=>assert(!tiskObsah("list",i).includes("undefined")));
+ for(const i of [0,1])assert(tiskObsah("barvy",i).includes("<svg"));
+ akce.odmeny();assert(A.innerHTML.includes("Samolepky"));
  console.log(PRIBEHY.length,'pohádek,',SLOVNIK.length,'slovních tvarů,',Object.keys(m).length,'zvuků');
 `,context);
