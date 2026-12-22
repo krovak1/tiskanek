@@ -15,6 +15,9 @@ async def main():
     mapping = {}
     for key, value in sounds.items():
         rate = "-25%" if key.startswith("S:") else "-15%"
+        # Lowercase without punctuation reduces acronym/letter-name readings.
+        if key.startswith("S:"):
+            value = key[2:].lower().strip()
         name = "vl" + hashlib.sha256((VOICE + rate + key + value).encode()).hexdigest()[:20]
         mapping[key] = name
         target = OUT / (name + ".mp3")
