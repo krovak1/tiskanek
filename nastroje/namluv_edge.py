@@ -1,7 +1,7 @@
 """python -m pip install edge-tts; python nastroje/namluv_edge.py
 Requires Node.js and internet only during generation. Review syllable pronunciation before release.
 """
-import asyncio, hashlib, json, pathlib, subprocess
+import asyncio, hashlib, json, pathlib, subprocess, sys
 import edge_tts
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "app/assets"
@@ -13,12 +13,14 @@ async def main():
         "console.log(JSON.stringify(require('./app/assets/js/data.js').vsechnyZvuky()))"], cwd=ROOT))
     OUT.mkdir(parents=True, exist_ok=True)
     mapping = {}
-    for key, value in sounds.items():
+    force = '--force' in sys.argv
+    print(f'Vlasta: {len(sounds)} zvuku, force={force}', flush=True)
+    for i, (key, value) in enumerate(sounds.items(), 1):
         rate = "-25%" if key.startswith("S:") else "-15%"
         name = "vl" + hashlib.sha256((VOICE + rate + key + value).encode()).hexdigest()[:20]
         mapping[key] = name
         target = OUT / (name + ".mp3")
-        if target.exists() and target.stat().st_size > 0:
+        if not force and target.exists() and target.stat().st_size > 0:
             continue
         temp = target.with_suffix(".tmp")
         for attempt in range(4):
@@ -33,7 +35,7 @@ async def main():
                 if attempt == 3:
                     raise
                 await asyncio.sleep(2 ** attempt)
-        print(key, flush=True)
+        print(f'{i}/{len(sounds)} {key}', flush=True)
     manifest = ASSETS / "js/zvuky.js"
     temp = manifest.with_suffix(".tmp")
     temp.write_text("const ZVUKY=" + json.dumps(mapping, ensure_ascii=False) + ";\n", encoding="utf-8")
