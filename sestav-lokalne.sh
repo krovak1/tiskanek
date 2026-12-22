@@ -47,7 +47,11 @@ prelozit() { # prelozit CESTA_K_JDK - javac + d8 s danym JDK
   test -f tmp/classes.dex
 }
 jdk_cesta() { # jdk_cesta VERZE -> vypise cestu k JDK nebo nic
-  ls -d /usr/lib/jvm/java-$1-openjdk*/bin/javac 2>/dev/null | head -1 | xargs -r dirname | xargs -r dirname
+  local java
+  for java in /usr/lib/jvm/java-"$1"-openjdk*/bin/javac; do
+    if [[ -x "$java" ]]; then printf '%s\n' "${java%/bin/javac}"; break; fi
+  done
+  return 0
 }
 HOTOVO_DEX=0
 for V_JDK in 17 21; do
