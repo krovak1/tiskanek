@@ -38,7 +38,15 @@ def uloz(s,dst):
     s=s[max(0,i[0]-int(.02*SR)):i[-1]+int(.05*SR)]
     s=s*(0.11/np.sqrt(np.mean(s**2))); s=np.tanh(s*1.2)/1.2
     n=min(int(.008*SR),len(s)//4); s[:n]*=np.linspace(0,1,n); s[-n:]*=np.linspace(1,0,n)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-b:a','64k',str(dst)],input=(np.clip(s,-1,1)*32000).astype('<i2').tobytes(),check=True)
+    # Do výsledné složky se dostane až dokončená nahrávka.
+    with tempfile.TemporaryDirectory(dir=dst.parent) as tmpdir:
+        tmp=pathlib.Path(tmpdir)/'zvuk.mp3'
+        pcm=(np.clip(s,-1,1)*32000).astype('<i2').tobytes()
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),
+                        '-ac','1','-i','-','-b:a','64k',str(tmp)],input=pcm,check=True)
+        if not tmp.stat().st_size:
+            raise RuntimeError('Prázdná nahrávka')
+        tmp.replace(dst)
 
 def eleven(t,tmp):
     d=json.dumps({'text':t,'model_id':os.environ.get('HLAS_MODEL','eleven_multilingual_v2'),'language_code':'cs'}).encode()
@@ -66,7 +74,8 @@ async def jedno(sem,k,t0,f):
     t,rate=priprav(k,t0)
     async with sem:
         for pokus in range(5):
-            tmp=tempfile.mktemp(suffix='.mp3')
+            with tempfile.NamedTemporaryFile(suffix='.mp3',delete=False) as audio:
+                tmp=audio.name
             try:
                 if ENGINE=='azure': await asyncio.to_thread(azure,t,tmp,rate)
                 elif ENGINE=='elevenlabs': await asyncio.to_thread(eleven,t,tmp)
