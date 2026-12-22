@@ -110,7 +110,7 @@ function slabikar(){const d=D(),dal=LEKCE.findIndex((l,i)=>!d.lek[i]);
  obr(lista('Slabikář')+`<div class="obsah"><div class="mriz" style="grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*14),1fr))">${LEKCE.map((l,i)=>`<button class="raz1 ${SAMO.includes(l.p[0])?'s':''} ${d.lek[i]?'hot':''}" style="${i===dal?'background:#FFE9A8':''}" data-a="lekce|${i}">${l.p.length>1?`<span style="white-space:nowrap;font-size:.82em">${barvy(l.p.map(MAL).join(' '))}</span>`:pary(l.p[0])}<small>${d.lek[i]?hve(1):''}</small></button>`).join('')}</div></div>`,domu);
  const b=A.querySelectorAll('.raz1')[Math.max(0,dal)];b&&b.scrollIntoView({block:'center'});}
 akce.slabikar=()=>{rekni('F:Slabikář');slabikar();};
-let L,st;akce.lekce=i=>{L=LEKCE[+i];st=0;stranka();};
+let L,st,Q;akce.lekce=i=>{L=LEKCE[+i];st=0;Q=null;stranka();};
 const slabiky=w=>w.s.map((s,i)=>`<span class="s${i%2}">${s}</span>`).join('');
 function barvy(s){return (s.match(/ch|./gi)||[]).map(c=>c===' '?c:`<span class="${SAMO.includes(c.toUpperCase())?'sam':'sou'}">${c}</span>`).join('');}
 function veta(v){return`<div class="veta" data-v="${esc(v)}"><button class="ko hl" data-a="vetu" aria-label="Přečti větu">${I.zvuk}</button><p>${casti(v).map(c=>c.i?`<span data-a="slovo|${c.t.toLowerCase()}">${img(c.i)}${c.z}</span>`:`<span class="txt" data-a="slovo|${c.t.toLowerCase()}">${c.t}${c.z}</span>`).join(' ')}</p></div>`;}
@@ -118,14 +118,25 @@ akce.vetu=b=>rekni('V:'+b.closest('.veta').dataset.v); // text věty může obsa
 function rozsvit(b){A.querySelectorAll('.hraje').forEach(x=>x.classList.remove('hraje'));b.classList.add('hraje');setTimeout(()=>b.classList.remove('hraje'),900);}
 akce.slovo=(k,b)=>{if(b.closest('.zam'))return;rekni(k);rozsvit(b);};akce.slabika=(k,b)=>{rekni('S:'+k);skladej(k);rozsvit(b);};
 akce.poslab=(i,b)=>{const w=L.slova[+i],O=[...b.querySelectorAll('.sl')];krok=n=>O.forEach((x,j)=>x.classList.toggle('zni',w.s.length>1?(n<w.s.length?j===n:n===w.s.length):n===0));rekni(...(w.s.length>1?w.s.map(s=>'S:'+s.toLowerCase()):[]),w.t.toLowerCase());rozsvit(b);};
-function stranka(){const T=['Slabiky','Slova'];let h='';
+function stranka(){const T=['Slabiky','Slova','Procvičování'];let h='';
  if(st===0)h=`<div class="pismR">${L.p.map(p=>`<button class="raz1 ${SAMO.includes(p)?'s':''}" data-a="rekni|P:${p}">${pary(p)}</button>`).join('')}</div><div class="sklad txt" id="sklad"></div><div class="slab">${L.slab.map(s=>`<button class="txt" data-a="slabika|${s}">${barvy(s)}</button>`).join('')}</div>`;
- else h=`<div class="slova">${L.slova.map((w,i)=>`<button data-a="poslab|${i}">${img(w.i)}<span class="txt sObl${w.t.length>8?' d2':w.t.length>6?' d1':''}">${w.s.map((x,i)=>`<span class="sl s${i%2}">${x}</span>`).join('')}</span></button>`).join('')}</div>`;
- obr(`<div class="lekce">${lista(T[st]+' – '+L.p.join(', '))}<div class="obsah"><div class="stred">${h}</div></div><div class="pata"><button class="ko" data-a="str|-1" aria-label="Předchozí strana">${I.zpet}</button><div class="tec">${T.map((x,i)=>`<i class="${i===st?'on':''}"></i>`).join('')}</div><button class="ko ${st===1?'ok':'hl'}" data-a="str|1" aria-label="Další strana">${st===1?I.ok:I.dal}</button></div></div>`,slabikar);
+ else if(st===1)h=`<div class="slova">${L.slova.map((w,i)=>`<button data-a="poslab|${i}">${img(w.i)}<span class="txt sObl${w.t.length>8?' d2':w.t.length>6?' d1':''}">${w.s.map((x,i)=>`<span class="sl s${i%2}">${x}</span>`).join('')}</span></button>`).join('')}</div>`;
+ else h=slabUkol();
+ obr(`<div class="lekce">${lista(T[st]+' – '+L.p.join(', '))}<div class="obsah"><div class="stred">${h}</div></div><div class="pata"><button class="ko" data-a="str|-1" aria-label="Předchozí strana">${I.zpet}</button><div class="tec">${T.map((x,i)=>`<i class="${i===st?'on':''}"></i>`).join('')}</div><button class="ko ${st===2?'ok':'hl'}" data-a="str|1" ${st===2&&Q&&!Q.done?'disabled':''} aria-label="Další strana">${st===2?I.ok:I.dal}</button></div></div>`,slabikar);
  if(st===0){skladej(L.slab[0]);if(!L.ticho)rekni('P:'+L.p[0]);}L.ticho=false;}
+
+function slabUkol(){
+ if(!Q){const words=L.slova.filter(w=>w.s.length>1);const pool=[...new Set(L.slab.concat(L.slova.flatMap(w=>w.s.map(s=>s.toLowerCase()))))];
+ const items=mich(words).slice(0,5).map(w=>{const i=Math.floor(Math.random()*w.s.length),a=w.s[i].toLowerCase();return {w,i,a,opts:mich([a,...mich(pool.filter(s=>s!==a)).slice(0,3)])};});
+ Q={items,k:0,wrong:0,done:!items.length};}
+ if(Q.done)return '<h2>Výborně! Procvičování dokončeno.</h2><p>Správně vyřešeno: '+Q.items.length+'</p>';
+ const q=Q.items[Q.k];return `<h2>Doplň chybějící slabiku</h2><p>${Q.k+1} / ${Q.items.length}</p><div class="slova"><button data-a="rekni|${q.w.t.toLowerCase()}">${img(q.w.i)}<span class="txt">${q.w.s.map((s,i)=>i===q.i?'___':s).join(' · ')}</span></button></div><div class="slab">${q.opts.map((s,i)=>`<button class="txt" data-a="slabTip|${i}">${barvy(s)}</button>`).join('')}</div><p role="status" id="slabStav"></p>`;
+}
+akce.slabTip=(i,b)=>{if(st!==2||!Q||Q.done)return;const q=Q.items[Q.k];if(q.opts[+i]!==q.a){Q.wrong++;cink(false);$('#slabStav').textContent='Zkus to ještě jednou.';b.disabled=true;return;}cink(true);Q.k++;Q.done=Q.k>=Q.items.length;stranka();rekni(q.w.t.toLowerCase());};
+
 // rozklad slabiky: m + á = má
 const skladej=s=>{const z=s.match(/ch|./gi);$('#sklad').innerHTML=z.length<2?barvy(s):z.map(barvy).join('<em>+</em>')+'<em>=</em><b>'+barvy(s)+'</b>';};
-akce.str=s=>{ticho();st+=+s;if(st<0)return slabikar();if(st>1){const d=D();if(!d.lek[L.i]){d.lek[L.i]=1;d.hv+=3;uloz();}cink(true);rekni('F:Hotovo! Získáváš hvězdu.');slabikar();konfety();return;}stranka();};
+akce.str=s=>{ticho();st+=+s;if(st<0)return slabikar();if(st>2){const d=D();if(!d.lek[L.i]){d.lek[L.i]=1;d.hv+=3;uloz();}cink(true);rekni('F:Hotovo! Získáváš hvězdu.');slabikar();konfety();return;}stranka();};
 
 // ---------- slova: psaní celých krátkých slov ----------
 const delkaS=t=>t.match(/ch|./gi).length;
