@@ -81,7 +81,29 @@ async def jedno(sem,k,t0,f):
 async def main():
     zv=json.loads(subprocess.check_output(['node','-e',JS]))
     mapa={k:'z'+hashlib.md5((VERZE+ENGINE+VOICE+k+t).encode()).hexdigest()[:8] for k,t in zv.items()}
-    prace=[(k,zv[k],f) for k,f in mapa.items() if not (OUT/f'{f}.mp3').exists()]
+    # Původní sada Vlasty vznikla skriptem namluv_edge.py.
+    if ENGINE=='edge' and VOICE=='cs-CZ-VlastaNeural':
+        import re
+        try:
+            raw=(R/'../app/assets/js/zvuky.js').read_text(encoding='utf-8')
+            previous=json.loads(raw.split('=',1)[1].strip().rstrip(';'))
+            if not isinstance(previous,dict): previous={}
+        except (OSError,ValueError,IndexError):
+            previous={}
+        for k,t in zv.items():
+            rate='-25%' if k.startswith('S:') else '-15%'
+            value=k[2:].lower().strip() if k.startswith('S:') else t
+            old='vl'+hashlib.sha256((VOICE+rate+k+value).encode()).hexdigest()[:20]
+            for name in (old,previous.get(k,'')):
+                if not isinstance(name,str) or not re.fullmatch(r'vl[0-9a-f]{20}',name): continue
+                path=OUT/f'{name}.mp3'
+                if path.is_file() and path.stat().st_size:
+                    mapa[k]=name
+                    break
+    def ready(name):
+        path=OUT/f'{name}.mp3'
+        return path.is_file() and path.stat().st_size>0
+    prace=[(k,zv[k],f) for k,f in mapa.items() if not ready(f)]
     print(len(mapa),'zvuku, chybi',len(prace),'(hlas',VOICE+')',flush=True)
     if ENGINE=='elevenlabs' and prace:
         await asyncio.to_thread(eleven_test)
@@ -92,11 +114,14 @@ async def main():
         res=await asyncio.gather(*[jedno(sem,k,t,f) for k,t,f in prace[i:i+40]])
         chyb+=res.count(False); hotovo+=len(res); print(hotovo,'/',len(prace),flush=True)
         if chyb>=20 and chyb==hotovo: print('Hlas se nedari ziskat. Zkus HLAS=azure (viz zacatek skriptu).'); break
-    uz={f'{f}.mp3' for f in mapa.values()}
-    for x in OUT.glob('z*.mp3'):
-        if x.name not in uz: x.unlink()
-    ok={k:f for k,f in mapa.items() if (OUT/f'{f}.mp3').exists()}
-    (R/'../app/assets/js/zvuky.js').write_text('const ZVUKY='+json.dumps(ok,ensure_ascii=False,separators=(',',':'))+';\n')
+    ok={k:f for k,f in mapa.items() if ready(f)}
+    if len(ok)==len(mapa):
+        manifest=R/'../app/assets/js/zvuky.js'
+        temp=manifest.with_suffix('.tmp')
+        temp.write_text('const ZVUKY='+json.dumps(ok,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
+        temp.replace(manifest)
+    else:
+        print('Původní seznam nahrávek zůstává beze změny. Opakujte dabing.')
     print('hotovo, namluveno',len(ok),'z',len(mapa))
     if len(ok)<len(mapa): sys.exit(1)
 asyncio.run(main())
