@@ -114,3 +114,26 @@ button,input{font:inherit;color:inherit;border:0;background:none}
 @media (orientation:portrait) and (max-width:500px){.otoc{display:flex}.ko,.ur{min-width:44px}}
 @media (orientation:landscape) and (max-height:480px){.hryM .karta{min-height:0!important}.hryM{grid-auto-rows:minmax(0,1fr)}.lista{min-height:52px;padding-top:6px;padding-bottom:2px}.bok .ko{margin:3px 0}.ur{margin:2px 0;min-height:36px;height:36px}.bok{flex-wrap:wrap;max-height:100%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Tiskánek 2 — dobrodružný svět, bez externích zdrojů */
+:root{--ink:#24365a;--pozadi:#eef6ff;--linka:#c5d9ec}
+html,body{background:radial-gradient(ellipse at 12% 0%,#fff5d5 0,transparent 42%),radial-gradient(ellipse at 95% 100%,#d7f3e7 0,transparent 48%),#eef6ff}
+.lista{gap:4px}.ko{box-shadow:0 3px 0 #b5cbe0,0 5px 12px #24365a12}
+.dom-hlavicka h1{letter-spacing:-.025em;font-size:clamp(22px,4vmin,38px)}
+.dobrodruzstvi{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,2fr);gap:clamp(12px,2vmin,24px);overflow-y:auto;padding:8px clamp(12px,3vw,32px) 20px;align-items:stretch}
+.uvodni{background:linear-gradient(145deg,#fff,#fff3ce);border:2px solid #fff;border-radius:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:clamp(12px,2vmin,24px);box-shadow:0 5px 0 #e7d8ac;min-width:0}
+.uvodni .hrdina{flex:0 1 auto;width:100%;min-height:0;max-width:180px;animation:vitani .65s ease-out}
+.uvodni .hrdina svg{width:100%;height:auto;max-height:28vh!important}
+.uvodni-text{width:100%;text-align:center}.uvodni h2{font-size:clamp(20px,4vmin,34px);line-height:1.15;overflow-wrap:anywhere}.uvodni p{font-size:clamp(13px,2.4vmin,20px);margin:5px 0 12px}
+.cesta{background:#fff;border-radius:15px;padding:10px;text-align:left;font-size:clamp(12px,2vmin,16px)}.cesta strong{float:right}.cesta-pruh{height:10px;background:#e4edf5;border-radius:12px;overflow:hidden;margin-top:8px;clear:both}.cesta-pruh i{display:block;height:100%;background:#359b68;border-radius:12px}
+.dobrodruzstvi .svety{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(110px,1fr));gap:clamp(10px,2vmin,20px);min-height:0}
+.svety .karta{grid-column:auto!important;position:relative;min-height:110px;border:2px solid #ffffffb0;border-radius:22px;padding:10px 6px;justify-content:center;transition:transform .15s,filter .15s;color:var(--ink);box-shadow:0 5px 0 var(--st)}
+.svety .k1{background:#dcecff;--st:#9bbce7}.svety .k2{background:#ffe0dc;--st:#e9a29a}.svety .k6{background:#e9ddff;--st:#b9a2df}.svety .k4{background:#fff0bf;--st:#e3c66e}.svety .k3{background:#d8f4e0;--st:#92cba3}.svety .k5{background:#d6f2f5;--st:#8fcbd1}
+.svety .ob{flex:1;min-height:36px;max-height:110px;gap:4px;flex-direction:row!important}.svety .ob img{height:auto;max-height:90%!important;max-width:44%!important;margin:0!important}.svety .raz{font-size:clamp(22px,5vmin,48px);padding:4px 10px;box-shadow:0 3px 0 #24365a20;white-space:nowrap}.svety .svet-nazev{font-size:clamp(14px,2.8vmin,24px);line-height:1.15;margin-top:8px;text-align:center}.svety .karta small{display:block;height:auto;font-size:clamp(11px,1.9vmin,16px);font-weight:400;margin-top:4px;text-align:center}
+.svety .karta:active{transform:translateY(4px);filter:saturate(1.2)}
+.raz1,.slab button,.slova button,.volby button,.veta,.poh button,.platno{border:2px solid #fff;box-shadow:0 4px 0 #c0d5e7,0 7px 16px #24365a0c}
+.sl.zni,.hraje{background:#ffdf75!important;outline:2px solid #e8ad29;outline-offset:1px}
+.volby .ano{background:#c9f1d8;box-shadow:0 4px 0 #69b587}.volby .ne{opacity:.65}
+@keyframes vitani{from{transform:translateY(8px) rotate(-5deg);opacity:.5}to{transform:none;opacity:1}}
+@media (orientation:portrait){.dobrodruzstvi{display:flex;flex-direction:column;align-items:stretch;gap:14px}.uvodni{flex:none;flex-direction:row;gap:12px;padding:12px}.uvodni .hrdina{flex:0 0 24%!important;max-width:100px}.uvodni .hrdina svg{max-height:110px!important}.uvodni-text{text-align:left}.uvodni h2{font-size:clamp(18px,5vw,28px)}.uvodni p{margin:3px 0 8px}.dobrodruzstvi .svety{flex:1;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(118px,1fr))}.svety .svet-nazev{font-size:clamp(15px,4vw,23px)}.svety .karta small{font-size:clamp(12px,3vw,16px)}}
+@media (orientation:landscape) and (max-height:420px){.dobrodruzstvi{grid-template-columns:minmax(0,.7fr) minmax(0,2fr)}.uvodni{padding:8px}.uvodni .hrdina svg{max-height:20vh!important}.dobrodruzstvi .svety{grid-template-rows:repeat(2,minmax(100px,1fr))}.svety .karta{min-height:100px}}
