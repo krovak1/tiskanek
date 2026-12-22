@@ -34,19 +34,19 @@ function rekni(...k){const tempo=tempoDalsi;tempoDalsi=1;const t=++zn;fr=k.filte
  const dal=()=>{if(t!==zn)return;kr&&kr(i);if(i>=fr.length){if(poS){poS();poS=null;}return;}au.src='zvuk/'+ZVUKY[fr[i++]]+'.mp3';au.playbackRate=tempo;au.onended=dal;au.onerror=dal;const p=au.play();p&&p.catch(()=>{});};dal();}
 const ticho=()=>{zn++;au.pause();};
 const zvukZnaku=g=>/\d/.test(g)?'C:'+g:'N:'+(g.toLowerCase()==='ch'?'Ch':g.toUpperCase());
-let ac;function cink(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();(ok?[660,880,1175]:[260]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.32);});}catch(e){}}
+let ac;function cink(ok){if(S.nast.bezEfektu)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();(ok?[660,880,1175]:[260]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.32);});}catch(e){}}
 const nah=a=>a[Math.floor(Math.random()*a.length)],mich=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const chvala=()=>'F:'+nah(['Výborně!','Paráda!','Skvěle!','To se ti povedlo!']);
 
 // ---------- konfety ----------
-function konfety(){const c=$('#konfety'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,B=['#E4483B','#2B62C9','#FFC73A','#2FA36B'];
+function konfety(){if(S.nast.bezAnimaci)return;const c=$('#konfety'),x=c.getContext('2d'),w=c.width=innerWidth,h=c.height=innerHeight,B=['#E4483B','#2B62C9','#FFC73A','#2FA36B'];
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const p=Array.from({length:70},()=>({x:w/2+(Math.random()-.5)*w*.5,y:h*.5,u:(Math.random()-.5)*11,v:-Math.random()*13-5,r:Math.random()*6,b:nah(B),z:nah(['A','B','M','e','a','k'])}));let n=0;
  (function f(){x.clearRect(0,0,w,h);if(n++>110)return;p.forEach(q=>{q.x+=q.u;q.y+=q.v;q.v+=.42;q.r+=.08;x.save();x.translate(q.x,q.y);x.rotate(q.r);x.fillStyle=q.b;x.font='700 24px Andika';x.fillText(q.z,0,0);x.restore();});requestAnimationFrame(f);})();}
 
 // ---------- obrazovky ----------
 let P=null,zpetF=null;const akce={};
-function obr(html,zpet){if(P){P.konec();P=null;}poS=null;clearTimeout(cas);A.innerHTML=html;zpetF=zpet||null;A.className=(S.nast.verz?'verz ':'')+(S.nast.slab?'':'jedna');}
+function obr(html,zpet){if(P){P.konec();P=null;}poS=null;clearTimeout(cas);A.innerHTML=html;zpetF=zpet||null;A.className=(S.nast.verz?'verz ':'')+(S.nast.slab?'':'jedna')+(S.nast.bezAnimaci?' bez-animaci':'');}
 let cas;const za=(f,ms)=>{clearTimeout(cas);cas=setTimeout(f,ms);};
 window.zpet=()=>{if(!zpetF)return false;ticho();zpetF();return true;};
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[n,...a]=b.dataset.a.split('|');akce[n]&&akce[n](...a,b);});
@@ -87,7 +87,7 @@ function pis(w){W=w;const g=W.fr[W.i],t=W.cvik?CVIKY[+g.slice(1)][1]:TAHY[g]&&!W
  P=new Psani($('#pl'),t,W.r,{znak:g,pismena:W.slova&&t.pismena,bezCisel:!!t.pismena,linky:!W.cvik,tolerance:S.nast.volno?1.4:1,tempo:W.cvik?1.5:1.1,tah:()=>cink2(),hotovo:konecZnaku});
  const uv=W.cvik?'F:Obtáhni čáru.':W.slova&&W.r===2?'F:Obtáhni celé slovo.':W.r===1?'F:Obtáhni písmeno prstem.':W.r===2?'F:Teď to zkus bez šipek.':'F:A teď úplně sám, jen na linky.';
  if(W.slovo)rekni(zvG);else if(W.cvik)W.uv?0:rekni(uv);else rekni(zvG,...(W.uv===W.r?[]:[uv]));W.uv=W.r;}
-const cink2=()=>{try{ac&&cinkM()}catch(e){}};function cinkM(){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=720;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.13);}
+const cink2=()=>{if(S.nast.bezEfektu)return;try{ac&&cinkM()}catch(e){}};function cinkM(){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=720;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.13);}
 function bok(){const st=W.kslovo!=null?1:W.r,ur=W.cvik||W.slovo&&W.kslovo==null?'':[1,2,3].map(r=>`<button class="ur ${st===r?'on':''}" data-a="rezim|${r}" aria-label="${['Se šipkami','Bez šipek','Samostatně'][r-1]}">${r===1&&(W.slova||W.kslovo!=null)?'<b>a</b>':I['u'+r]}</button>`).join('');
  return ur+(W.r<3?`<button class="ko" data-a="ukaz" aria-label="Ukaž, jak se píše">${I.oko}</button>`:'')+`<button class="ko" data-a="smaz" aria-label="Znovu">${I.znovu}</button>`+(W.r===3?`<button class="ko ok" data-a="hodnot" aria-label="Hotovo">${I.ok}</button>`:`<button class="ko" data-a="dalsi" aria-label="Přeskočit">${I.dal}</button>`);}
 akce.rezim=r=>{if(W.slova||W.kslovo!=null)return slovoKrok(W.slova?W.i:W.kslovo,+r);W.r=+r;pis(W);};akce.ukaz=()=>{$('#vysl').innerHTML='';clearTimeout(cas);P.ukaz();};akce.smaz=()=>{clearTimeout(cas);$('#vysl').innerHTML='';$('#bok').innerHTML=bok();P.znovu();};
@@ -125,17 +125,17 @@ function stranka(){const T=['Slabiky','Slova','Procvičování','Čteme věty'];
 
 function slabUkol(){
  if(!Q){const words=[...new Map(LEKCE.slice(0,L.i+1).flatMap(l=>l.slova).filter(w=>w.s.length>1).map(w=>[w.t.toLowerCase(),w])).values()];const pool=[...new Set(L.slab.concat(L.slova.flatMap(w=>w.s.map(s=>s.toLowerCase()))))];
- const items=mich(words).slice(0,5).map(w=>{const i=Math.floor(Math.random()*w.s.length),a=w.s[i].toLowerCase();return {w,i,a,opts:mich([a,...mich(pool.filter(s=>s!==a)).slice(0,3)])};});
- const listen=mich(L.slab.filter(s=>ZVUKY['S:'+s])).slice(0,4).map(a=>({a,listen:true,opts:mich([a,...mich(pool.filter(s=>stejne(s)!==stejne(a))).slice(0,3)])}));
+ const chyby=D().slabChyby||{};const obt=S.nast.obtizne?7:5;const items=mich(words).sort((a,b)=>(chyby['W:'+b.t]||0)-(chyby['W:'+a.t]||0)).slice(0,obt).map(w=>{const i=Math.floor(Math.random()*w.s.length),a=w.s[i].toLowerCase();return {w,i,a,opts:mich([a,...mich(pool.filter(s=>s!==a)).slice(0,3)])};});
+ const listen=mich(L.slab.filter(s=>ZVUKY['S:'+s])).sort((a,b)=>(chyby['S:'+b]||0)-(chyby['S:'+a]||0)).slice(0,S.nast.obtizne?6:4).map(a=>({a,listen:true,opts:mich([a,...mich(pool.filter(s=>stejne(s)!==stejne(a))).slice(0,3)])}));
  Q={items:listen.concat(items),k:0,wrong:0,done:!listen.length&&!items.length};}
  if(Q.done)return '<h2>Výborně! Procvičování dokončeno.</h2><p>Správně vyřešeno: '+Q.items.length+'</p>';
  const q=Q.items[Q.k];if(q.listen)return `<h2>Poslouchej a vyber slabiku</h2><p>${Q.k+1} / ${Q.items.length}</p><button class="ko hl" data-a="slabPoslech" aria-label="Poslech">${I.zvuk}</button><div class="slab">${q.opts.map((s,i)=>`<button class="txt" data-a="slabTip|${i}">${barvy(s)}</button>`).join('')}</div><p role="status" id="slabStav"></p>`;return `<h2>Doplň chybějící slabiku</h2><p>${Q.k+1} / ${Q.items.length}</p><div class="slova"><button data-a="rekni|${q.w.t.toLowerCase()}">${img(q.w.i)}<span class="txt">${q.w.s.map((s,i)=>i===q.i?'___':s).join(' · ')}</span></button></div><div class="slab">${q.opts.map((s,i)=>`<button class="txt" data-a="slabTip|${i}">${barvy(s)}</button>`).join('')}</div><p role="status" id="slabStav"></p>`;
 }
 akce.slabPoslech=()=>{if(st===2&&Q&&!Q.done&&Q.items[Q.k].listen)rekni('S:'+Q.items[Q.k].a);};
-akce.slabTip=(i,b)=>{if(st!==2||!Q||Q.done)return;const q=Q.items[Q.k];if(q.opts[+i]!==q.a){Q.wrong++;cink(false);$('#slabStav').textContent='Zkus to ještě jednou.';b.disabled=true;return;}cink(true);Q.k++;Q.done=Q.k>=Q.items.length;stranka();if(Q.done){const d=D();d.slabStat=d.slabStat||{};d.slabStat[L.i]={spravne:Q.items.length,chyb:Q.wrong};uloz();}if(!Q.done&&Q.items[Q.k].listen)akce.slabPoslech();else if(q.w)rekni(q.w.t.toLowerCase());};
+akce.slabTip=(i,b)=>{if(st!==2||!Q||Q.done)return;const q=Q.items[Q.k];if(q.opts[+i]!==q.a){Q.wrong++;q.chyboval=true;const d=D();d.slabChyby=d.slabChyby||{};const k=q.listen?'S:'+q.a:'W:'+q.w.t;d.slabChyby[k]=(d.slabChyby[k]||0)+1;uloz();cink(false);$('#slabStav').textContent='Zkus to ještě jednou.';b.disabled=true;return;}const d=D(),k=q.listen?'S:'+q.a:'W:'+q.w.t;d.slabChyby=d.slabChyby||{};if(!q.chyboval&&d.slabChyby[k])d.slabChyby[k]--;uloz();cink(true);Q.k++;Q.done=Q.k>=Q.items.length;stranka();if(Q.done){const d=D();d.slabStat=d.slabStat||{};const old=d.slabStat[L.i]||{};d.slabStat[L.i]={spravne:Q.items.length,chyb:Q.wrong,pokusy:(old.pokusy||0)+1,celkem:(old.celkem||0)+Q.items.length,chybyCelkem:(old.chybyCelkem||0)+Q.wrong};uloz();}if(!Q.done&&Q.items[Q.k].listen)akce.slabPoslech();else if(q.w)rekni(q.w.t.toLowerCase());};
 
 // rozklad slabiky: m + á = má
-const skladej=s=>{const z=s.match(/ch|./gi);const el=$('#sklad');if(!el||!z)return;el.innerHTML=z.length<2?barvy(s):z.map(barvy).join('<em>+</em>')+'<em>=</em><b>'+barvy(s)+'</b>';const b=el.querySelector('b');if(b&&b.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)b.animate([{opacity:.25,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}],{duration:420});};
+const skladej=s=>{const z=s.match(/ch|./gi);const el=$('#sklad');if(!el||!z)return;el.innerHTML=z.length<2?barvy(s):z.map(barvy).join('<em>+</em>')+'<em>=</em><b>'+barvy(s)+'</b>';const b=el.querySelector('b');if(b&&b.animate&&!S.nast.bezAnimaci&&!matchMedia('(prefers-reduced-motion:reduce)').matches)b.animate([{opacity:.25,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}],{duration:420});};
 akce.str=s=>{ticho();st+=+s;if(st<0)return slabikar();if(st>3){const d=D();if(!d.lek[L.i]){d.lek[L.i]=1;d.hv+=3;uloz();}cink(true);rekni('F:Hotovo! Získáváš hvězdu.');slabikar();konfety();return;}stranka();};
 
 // ---------- slova: psaní celých krátkých slov ----------
@@ -268,14 +268,14 @@ function rodice(){const d=D(),n=S.nast,z=k=>SAD[k].filter(g=>(d.pis[g]||0)>2).le
 <section><h2>Děti</h2><div class="deti">${S.deti.map((x,i)=>`<button class="${i===S.akt?'on':''}" data-a="dite|${i}">${img(x.z)}${esc(x.j)||'Dítě '+(i+1)}</button>`).join('')}</div>
 <p><input type="text" id="jm" maxlength="14" placeholder="Jméno" value="${esc(d.j)}" aria-label="Jméno dítěte"></p><button class="tl m" data-a="zvire">Změnit zvířátko</button>${S.deti.length<6?'<button class="tl" data-a="pridej">Přidat dítě</button>':''}<button class="tl c" data-a="maz|${S.akt}">${maz===S.akt?'Opravdu smazat postup?':'Smazat postup'}</button></section>
 <section><h2>Postup${d.j?' – '+esc(d.j):''}</h2><p>Velká písmena zvládnutá samostatně: <b>${z('V')} z ${ABC.length}</b></p><p>Malá písmena: <b>${z('m')} z ${ABC.length}</b>, číslice: <b>${z('c')} z 10</b></p><p>Přečtené příběhy a pohádky: <b>${[...KRATKE,...PRIBEHY].filter(p=>(d.cte||{})[p.n]).length} z ${KRATKE.length+PRIBEHY.length}</b></p><p>Slova napsaná samostatně: <b>${Object.values(d.slo||{}).filter(x=>x>2).length} z ${KRATKA.length}</b></p><p>Počítání: <b>${Object.values(d.mat||{}).filter(x=>x>1).length} z ${POCTY.length-1}</b> her zvládnuto do desíti</p><p>Lekce slabikáře: <b>${Object.keys(d.lek).length} z ${LEKCE.length}</b></p></section>
-<section><h2>Nastavení</h2>${ch('verz','Číst jen VELKÝMI písmeny')}${ch('slab','Barevně odlišit slabiky ve slovech')}${ch('volno','Tolerantnější obtahování (pro menší děti)')}</section>
+<section><h2>Procvičování slabik</h2><p>Dokončené sady: <b>${Object.values(d.slabStat||{}).reduce((a,x)=>a+(x.pokusy||1),0)}</b></p><p>Správně vyřešené úkoly: <b>${Object.values(d.slabStat||{}).reduce((a,x)=>a+(x.celkem||x.spravne||0),0)}</b></p><p>Slabiky a slova k opakování: <b>${Object.entries(d.slabChyby||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>esc(x[0].slice(2))).join(', ')||'Zatím žádné'}</b></p></section><section><h2>Nastavení</h2>${ch('verz','Číst jen VELKÝMI písmeny')}${ch('slab','Barevně odlišit slabiky ve slovech')}${ch('volno','Tolerantnější obtahování (pro menší děti)')}${ch('obtizne','Delší procvičování slabik')}${ch('bezEfektu','Vypnout zvukové efekty')}${ch('bezAnimaci','Omezit animace')}</section>
 ${window.Android?'<section><h2>Zamknout na aplikaci</h2><p>Dítě pak neodejde jinam. Odemknete podržením tlačítek Zpět a Přehled, u ovládání gesty potažením zdola nahoru a podržením.</p><button class="tl m" data-a="pripni">Připnout obrazovku</button></section>':''}
 <section><h2>O aplikaci</h2><p>Bez reklam, bez plateb a bez internetu. Postup je uložený jen v tomto zařízení.</p><p>Písmo Andika (SIL OFL), obrázky Noto Emoji (Apache 2.0), hlas Supertonic 3.</p></section></div></div>`,()=>{maz=-1;domu();});
  $('#jm').addEventListener('input',e=>{D().j=e.target.value.trim();uloz();});
  A.querySelectorAll('[data-n]').forEach(x=>x.addEventListener('change',()=>{S.nast[x.dataset.n]=x.checked;uloz();}));}
 akce.rodice=rodice;akce.dite=i=>{S.akt=+i;maz=-1;uloz();rodice();};akce.zvire=()=>{const d=D();d.z=ZVIRATA[(ZVIRATA.indexOf(d.z)+1)%ZVIRATA.length];uloz();rodice();};
 akce.pridej=()=>{S.deti.push({j:'',z:ZVIRATA[S.deti.length%ZVIRATA.length],pis:{},lek:{},hv:0});S.akt=S.deti.length-1;uloz();rodice();};
-akce.maz=i=>{i=+i;if(maz!==i){maz=i;return rodice();}if(S.deti.length>1){S.deti.splice(i,1);S.akt=0;}else Object.assign(S.deti[0],{pis:{},lek:{},mat:{},cte:{},slo:{},pex:0,hv:0});maz=-1;uloz();rodice();};
+akce.maz=i=>{i=+i;if(maz!==i){maz=i;return rodice();}if(S.deti.length>1){S.deti.splice(i,1);S.akt=0;}else Object.assign(S.deti[0],{pis:{},lek:{},mat:{},cte:{},slo:{},slabStat:{},slabChyby:{},pex:0,hv:0});maz=-1;uloz();rodice();};
 akce.pripni=()=>window.Android.pripni();
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ticho();});
