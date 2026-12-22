@@ -20,7 +20,7 @@ APK stáhněte z [Releases](https://github.com/krovak1/tiskanek/releases/latest)
 | tahy písmen | `app/assets/js/tahy.js` |
 | vzhled | `app/assets/styl.css` |
 
-Po změně textů: `node nastroje/kontrola.js` (hlídá probraná písmena a obrázky), `python3 nastroje/namluv.py slozka_supertonic piper.onnx` (namluví jen nové texty; co je potřeba, je nahoře ve skriptu). Nové obrázky: `nastroje/obrazky.py icons.json` z npm balíčku `@iconify-json/noto`.
+Po změně textů: `node nastroje/kontrola.js` (hlídá probraná písmena a obrázky), `python3 nastroje/namluv_edge.py` (hlas Vlasta; po instalaci edge-tts; --force předabuje vše). Nové obrázky: `nastroje/obrazky.py icons.json` z npm balíčku `@iconify-json/noto`.
 
 Nová verze: zvyšte číslo ve `VERSION` a spusťte **nahraj na git** (`.sh` / `.bat`). APK sestaví GitHub a přidá do Releases. Lokálně na Ubuntu: `./sestav-apk.sh`.
 
