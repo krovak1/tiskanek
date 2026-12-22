@@ -46,21 +46,86 @@ function konfety(){if(S.nast.bezAnimaci)return;const c=$('#konfety'),x=c.getCont
 
 // ---------- obrazovky ----------
 let P=null,zpetF=null;const akce={};
-function obr(html,zpet){if(P){P.konec();P=null;}poS=null;clearTimeout(cas);A.innerHTML=html;zpetF=zpet||null;A.className=(S.nast.verz?'verz ':'')+(S.nast.slab?'':'jedna')+(S.nast.bezAnimaci?' bez-animaci':'');}
+function obr(html,zpet){zastavHudbu();if(P){P.konec();P=null;}poS=null;clearTimeout(cas);A.innerHTML=html;zpetF=zpet||null;A.className=(S.nast.verz?'verz ':'')+(S.nast.slab?'':'jedna')+(S.nast.bezAnimaci?' bez-animaci':'');}
 let cas;const za=(f,ms)=>{clearTimeout(cas);cas=setTimeout(f,ms);};
 window.zpet=()=>{if(!zpetF)return false;ticho();zpetF();return true;};
 A.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[n,...a]=b.dataset.a.split('|');akce[n]&&akce[n](...a,b);});
 const lista=(t,p='',hv=true)=>`<div class="lista"><button class="ko" data-a="zpet" aria-label="Zpět">${I.zpet}</button><h1>${t}</h1>${p}${hv?`<div class="hv">${hve(1)}${D().hv}</div>`:''}</div>`;
 akce.zpet=()=>window.zpet();akce.rekni=k=>rekni(k);
 
-function domu(){const d=D(), hot=Object.values(d.lek||{}).filter(x=>Number(x)>0).length;
+// Tichá melodie jen v hlavní nabídce, po souhlasu v nastavení.
+let hudbaCas, hudbaHlas;
+function zastavHudbu(){
+ clearInterval(hudbaCas);hudbaCas=null;
+ if(hudbaHlas)hudbaHlas.disconnect();
+ hudbaHlas=null;
+}
+function hudba(){
+ if(!S.nast.hudba||document.hidden||hudbaCas||!A.querySelector('.domu'))return;
+ try{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  hudbaHlas=ac.createGain();hudbaHlas.gain.value=.035;hudbaHlas.connect(ac.destination);
+  let i=0;
+  const motiv=[0,4,7,12,9,7,4,null,2,5,9,7,4,2,0,null,4,7,12,14,12,9,7,null,5,4,2,7,0,null,null,null];
+  hudbaCas=setInterval(()=>{
+   const nota=motiv[i++%motiv.length];
+   if(nota===null||!au.paused)return;
+   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+   o.frequency.value=261.63*Math.pow(2,nota/12);
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.04);
+   g.gain.exponentialRampToValueAtTime(.001,t+.8);
+   o.connect(g);g.connect(hudbaHlas);o.start(t);o.stop(t+.81);
+  },440);
+ }catch(e){zastavHudbu();}
+}
+A.addEventListener('pointerdown',hudba);
+document.addEventListener('visibilitychange',()=>document.hidden?zastavHudbu():hudba());
+
+const nalepky=['fox','penguin','frog','lion','rocket','butterfly','dragon-face','owl','dolphin','castle'];
+function album(){
+ const h=D().hv;
+ return `<h2 class="nad">Samolepky</h2><div class="volby">${nalepky.map((n,i)=>h>=(i+1)*5?
+ `<button data-a="nalepka|${i}" style="border-radius:50%;transform:rotate(${i%2?7:-7}deg)">${img(n)}</button>`:
+ `<button disabled>${(i+1)*5} ★</button>`).join('')}</div>
+ <h2 class="nad">Medaile za pohádky</h2><div class="odmeny-grid">${[5,20,50].map((n,i)=>
+ `<article class="odmena"><span class="odmena-ikona">${pocetPohadek()>=n?['🥉','🥈','🥇'][i]:'🔒'}</span><p>${n} pohádek</p></article>`).join('')}</div>`;
+}
+function pocetPohadek(){return PRIBEHY.filter(p=>(D().cte||{})[p.n]).length;}
+akce.nalepka=i=>{if(D().hv>=(+i+1)*5){D().z=nalepky[i];uloz();cink(true);domu();}};
+const omalovanky=[
+ '<path d="M170 341V175L300 55L430 175V341ZM140 191L300 32L460 191L430 206L300 84L170 206Z"/><rect x="208" y="211" width="70" height="70"/><path d="M243 211V281M208 246H278M318 341V215H391V341M40 341H560M85 341V258H108V341"/><circle cx="96" cy="210" r="61"/><circle cx="375" cy="279" r="5"/><circle cx="510" cy="70" r="38"/>',
+ '<path d="M232 290Q195 115 300 20Q405 115 368 290ZM236 278L169 328Q160 232 224 211M364 278L431 328Q440 232 376 211M256 290Q260 348 300 386Q340 348 344 290M246 96H354M228 244H372"/><circle cx="300" cy="164" r="44"/><circle cx="300" cy="164" r="31"/><circle cx="91" cy="92" r="42"/><ellipse cx="91" cy="92" rx="77" ry="13" transform="rotate(-23 91 92)"/><path d="M485 65L498 98L535 100L507 124L517 161L485 140L453 161L463 124L435 100L472 98Z"/>'
+];
+function tiskObsah(typ,i){
+ const j=esc(D().j||'________________');
+ if(typ==='diplom')return `<section style="border:6px double #29557a;text-align:center;padding:40px 10px"><h1 style="font-size:44px">Diplom</h1><h2>${j}</h2><p>Za vytrvalost při čtení a psaní</p><h2>★ ${D().hv} ★</h2><p>Počet přečtených pohádek · ${pocetPohadek()}</p><p>${new Date().toLocaleDateString('cs-CZ')}</p><br><p>Podpis __________________</p></section>`;
+ if(typ==='barvy')return `<h1>${i?'Raketa':'Domeček'}</h1><svg viewBox="0 0 600 400" width="100%" fill="white" stroke="black" stroke-width="4" stroke-linejoin="round">${omalovanky[i]}</svg><p>Vybarvi obrázek a dokresli okolí.</p>`;
+ const l=LEKCE[i];
+ const radky=[l.p.join('   '),l.p.map(MAL).join('   '),...l.slab.slice(0,3),...l.slova.slice(0,3).map(w=>w.t)];
+ return `<h2>Lekce ${i+1} · ${j}</h2><p>Obtáhni vzor a pokračuj na řádku.</p>${radky.map(w=>`<div style="font-size:28px;line-height:1.75;color:#999;border-bottom:1px solid #444;margin:8px 0">${w}　${w}</div>`).join('')}<p>Přečti a nakresli.</p><b>${cista(l.vety[0]||l.slova[0].t)}</b>`;
+}
+akce.papir=(typ,i)=>{
+ const html='<meta charset="utf-8"><style>body{font:18px sans-serif;margin:6%;line-height:1.45}</style>'+tiskObsah(typ,+i);
+ if(window.Android&&window.Android.tisk){window.Android.tisk(html);return;}
+ const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();w.print();}
+};
+function tiskMenu(){
+ return `<section><h2>Tisk nebo uložení do PDF</h2>
+ <button class="tl" data-a="papir|barvy|0">Omalovánka · domeček</button>
+ <button class="tl" data-a="papir|barvy|1">Omalovánka · raketa</button>
+ ${D().hv?'<button class="tl m" data-a="papir|diplom|0">Diplom</button>':'<p>Diplom se otevře po první hvězdičce.</p>'}
+ <details><summary>Pracovní listy podle lekce</summary>${LEKCE.map((l,i)=>`<button class="tl" data-a="papir|list|${i}">${i+1}. ${l.p.join(' ')}</button>`).join('')}</details></section>`;
+}
+
+function domu(){setTimeout(hudba,0);const d=D(), hot=Object.values(d.lek||{}).filter(x=>Number(x)>0).length;
  const svety=[['k1','pismena','A a','pencil','Písmenková země','Písmena a psaní'],['k2','slabikar','MA','books','Slabikový vláček','Čtení po slabikách'],['k6','slova','PES','pencil','Království slov','Piš celá slova'],['k4','ctu','','owl','Kouzelná knihovna','Věty a pohádky'],['k3','hry','','puzzle-piece','Herní svět','Uč se hraním'],['k5','pocty','123','','Svět čísel','Počítej a objevuj']];
  obr(`<div class="lista dom-hlavicka"><button class="ko" data-a="kdo" aria-label="Kdo si hraje">${img(d.z)}</button><h1>Tiskánek</h1><div class="hv">${hve(1)}${d.hv}</div><button class="ko" data-a="brana" aria-label="Pro rodiče">${I.rod}</button></div>
  <main class="domu dobrodruzstvi"><div class="uvodni"><button class="hrdina" data-a="rekni|F:Ahoj! Co dnes budeme dělat?" aria-label="Poslechni si Tiskánka">${RAZITKO}</button><div class="uvodni-text"><h2>${d.j?'Ahoj, '+esc(d.j)+'!':'Ahoj, malý čtenáři!'}</h2><p>Kam se dnes vydáme?</p><div class="cesta"><span>Moje cesta slabikářem</span><strong>${hot} / ${LEKCE.length}</strong><div class="cesta-pruh" role="progressbar" aria-label="Dokončené lekce" aria-valuenow="${Math.min(hot,LEKCE.length)}" aria-valuemin="0" aria-valuemax="${LEKCE.length}"><i style="width:${Math.min(100,hot/LEKCE.length*100)}%"></i></div></div><div class="dom-odkazy"><button class="tl m" data-a="mapa">🗺️ Moje cesta</button><button class="tl m" data-a="odmeny">🏅 Odměny</button><button class="tl m" data-a="mazlicek">🐾 Kamarád</button></div></div></div>
  <div class="karty svety">${svety.map(([k,ak,z,o,t,p])=>`<button class="karta ${k}" data-a="${ak}"><span class="ob">${z?`<span class="raz">${z}</span>`:''}${o?img(o):''}</span><span class="svet-nazev">${t}</span><small>${p}</small></button>`).join('')}</div></main>`);}
 
 const odznaky=()=>{const d=D(),l=Object.values(d.lek||{}).filter(Boolean).length,p=Object.values(d.pis||{}).filter(x=>x>=3).length,c=Object.values(d.cte||{}).filter(Boolean).length;return [['🌱','První krůček',l>=1,'Dokonči jednu lekci'],['🚂','Strojvedoucí',l>=5,'Dokonči pět lekcí'],['🏰','Mistr slabik',l>=LEKCE.length,'Dokonči všechny lekce'],['✏️','Malý písař',p>=5,'Napiš samostatně pět znaků'],['📚','Knihomol',c>=5,'Přečti pět textů'],['⭐','Hvězdný čtenář',d.hv>=50,'Získej 50 hvězd']];};
-akce.odmeny=()=>obr(lista('Moje odměny')+`<div class="obsah"><div class="odmeny-grid">${odznaky().map(([e,t,ok,p])=>`<article class="odmena ${ok?'ziskana':''}"><span class="odmena-ikona">${ok?e:'🔒'}</span><h2>${t}</h2><p>${ok?'Získáno!':p}</p></article>`).join('')}</div></div>`,domu);
+akce.odmeny=()=>obr(lista('Moje odměny')+`<div class="obsah"><div class="odmeny-grid">${odznaky().map(([e,t,ok,p])=>`<article class="odmena ${ok?'ziskana':''}"><span class="odmena-ikona">${ok?e:'🔒'}</span><h2>${t}</h2><p>${ok?'Získáno!':p}</p></article>`).join('')}</div>${album()}</div>`,domu);
 akce.mapa=()=>obr(lista('Moje dobrodružství')+`<div class="obsah"><div class="mapa-cesta">${LEKCE.map((l,i)=>`<button class="mapa-bod ${D().lek[i]?'hot':''}" data-a="lekce|${i}"><span>${D().lek[i]?'⭐':'🚂'}</span><b>${i+1}. ${l.p.join(', ')}</b><small>${D().lek[i]?'Splněno':'Objevuj slabiky'}</small></button>`).join('')}</div></div>`,domu);
 const dekorace=[['🌼','Květina',0],['🧸','Medvídek',10],['🌈','Duha',25],['🏰','Hrad',50],['🚀','Raketa',100]];
 akce.mazlicek=()=>{const d=D();obr(lista('Můj kamarád')+`<div class="obsah"><div class="mazlicek-pokoj"><div class="mazlicek-zvire">${img(d.z)}</div><span class="mazlicek-dekor">${dekorace[d.dekor||0]?.[0]||'🌼'}</span></div><h2 class="nad">Vyzdob si pokojíček</h2><div class="odmeny-grid">${dekorace.map(([e,t,n],i)=>`<button class="odmena ${d.dekor===i?'ziskana':''}" data-a="dekor|${i}" ${d.hv<n?'disabled':''}><span class="odmena-ikona">${e}</span><b>${t}</b><small>${d.hv<n?'🔒 '+n+' hvězd':'Vybrat'}</small></button>`).join('')}</div></div>`,domu);};
@@ -344,9 +409,9 @@ function rodice(){const d=D(),n=S.nast,z=k=>SAD[k].filter(g=>(d.pis[g]||0)>2).le
 <section><h2>Děti</h2><div class="deti">${S.deti.map((x,i)=>`<button class="${i===S.akt?'on':''}" data-a="dite|${i}">${img(x.z)}${esc(x.j)||'Dítě '+(i+1)}</button>`).join('')}</div>
 <p><input type="text" id="jm" maxlength="14" placeholder="Jméno" value="${esc(d.j)}" aria-label="Jméno dítěte"></p><button class="tl m" data-a="zvire">Změnit zvířátko</button>${S.deti.length<6?'<button class="tl" data-a="pridej">Přidat dítě</button>':''}<button class="tl c" data-a="maz|${S.akt}">${maz===S.akt?'Opravdu smazat postup?':'Smazat postup'}</button></section>
 <section><h2>Postup${d.j?' – '+esc(d.j):''}</h2><p>Velká písmena zvládnutá samostatně: <b>${z('V')} z ${ABC.length}</b></p><p>Malá písmena: <b>${z('m')} z ${ABC.length}</b>, číslice: <b>${z('c')} z 10</b></p><p>Přečtené příběhy a pohádky: <b>${[...KRATKE,...PRIBEHY].filter(p=>(d.cte||{})[p.n]).length} z ${KRATKE.length+PRIBEHY.length}</b></p>${prehledCteni(d)}<p>Slova napsaná samostatně: <b>${Object.values(d.slo||{}).filter(x=>x>2).length} z ${KRATKA.length}</b></p><p>Počítání: <b>${Object.values(d.mat||{}).filter(x=>x>1).length} z ${POCTY.length-1}</b> her zvládnuto do desíti</p><p>Lekce slabikáře: <b>${Object.keys(d.lek).length} z ${LEKCE.length}</b></p></section>
-<section><h2>Procvičování slabik</h2><p>Dokončené sady: <b>${Object.values(d.slabStat||{}).reduce((a,x)=>a+(x.pokusy||1),0)}</b></p><p>Správně vyřešené úkoly: <b>${Object.values(d.slabStat||{}).reduce((a,x)=>a+(x.celkem||x.spravne||0),0)}</b></p><p>Slabiky a slova k opakování: <b>${Object.entries(d.slabChyby||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>esc(x[0].slice(2))).join(', ')||'Zatím žádné'}</b></p></section><section><h2>Nastavení</h2>${ch('verz','Číst jen VELKÝMI písmeny')}${ch('slab','Barevně odlišit slabiky ve slovech')}${ch('volno','Tolerantnější obtahování (pro menší děti)')}${ch('obtizne','Delší procvičování slabik')}${ch('bezEfektu','Vypnout zvukové efekty')}${ch('bezAnimaci','Omezit animace')}</section>
+<section><h2>Procvičování slabik</h2><p>Dokončené sady: <b>${Object.values(d.slabStat||{}).reduce((a,x)=>a+(x.pokusy||1),0)}</b></p><p>Správně vyřešené úkoly: <b>${Object.values(d.slabStat||{}).reduce((a,x)=>a+(x.celkem||x.spravne||0),0)}</b></p><p>Slabiky a slova k opakování: <b>${Object.entries(d.slabChyby||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>esc(x[0].slice(2))).join(', ')||'Zatím žádné'}</b></p></section>${tiskMenu()}<section><h2>Nastavení</h2>${ch('hudba','Přehrávat hudbu v hlavní nabídce')}${ch('verz','Číst jen VELKÝMI písmeny')}${ch('slab','Barevně odlišit slabiky ve slovech')}${ch('volno','Tolerantnější obtahování (pro menší děti)')}${ch('obtizne','Delší procvičování slabik')}${ch('bezEfektu','Vypnout zvukové efekty')}${ch('bezAnimaci','Omezit animace')}</section>
 ${window.Android?'<section><h2>Zamknout na aplikaci</h2><p>Dítě pak neodejde jinam. Odemknete podržením tlačítek Zpět a Přehled, u ovládání gesty potažením zdola nahoru a podržením.</p><button class="tl m" data-a="pripni">Připnout obrazovku</button></section>':''}
-<section><h2>O aplikaci</h2><p>Bez reklam, bez plateb a bez internetu. Postup je uložený jen v tomto zařízení.</p><p>Písmo Andika (SIL OFL), obrázky Noto Emoji (Apache 2.0), hlas Supertonic 3.</p></section></div></div>`,()=>{maz=-1;domu();});
+<section><h2>O aplikaci</h2><p>Bez reklam, bez plateb a bez internetu. Postup je uložený jen v tomto zařízení.</p><p>Písmo Andika (SIL OFL), obrázky Noto Emoji (Apache 2.0), český hlas Vlasta.</p></section></div></div>`,()=>{maz=-1;domu();});
  $('#jm').addEventListener('input',e=>{D().j=e.target.value.trim();uloz();});
  A.querySelectorAll('[data-n]').forEach(x=>x.addEventListener('change',()=>{S.nast[x.dataset.n]=x.checked;uloz();}));}
 akce.rodice=rodice;akce.dite=i=>{S.akt=+i;maz=-1;uloz();rodice();};akce.zvire=()=>{const d=D();d.z=ZVIRATA[(ZVIRATA.indexOf(d.z)+1)%ZVIRATA.length];uloz();rodice();};
