@@ -26,10 +26,15 @@ def offsets(sentence, events):
         parts = words(event['text'])
         if not parts:
             continue
-        if len(parts) != 1:
-            raise ValueError(f'Více slov v jedné značce {event}')
+        # Vlasta někdy spojí krátkou předložku či spojku s dalším slovem.
+        # Zachovej přesný začátek a délku skupiny, rozpočítej jen vnitřní hranice.
         got.extend(parts)
-        starts.append(round(event['offset'] / 10000))
+        weights = [max(1,len(part)) for part in parts]
+        total = sum(weights)
+        elapsed = 0
+        for weight in weights:
+            starts.append(round((event['offset'] + event.get('duration',0)*elapsed/total)/10000))
+            elapsed += weight
     if wanted != got or not starts or starts[0] < 0 or any(a >= b for a,b in zip(starts, starts[1:])):
         raise ValueError(f'Časování nesouhlasí {sentence!r} {got!r}')
     return starts

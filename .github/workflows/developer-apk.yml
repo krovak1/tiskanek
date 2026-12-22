@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[RC1]')
+    if: github.event_name == 'workflow_dispatch' || (!contains(github.event.head_commit.message, '[RC1]') && !contains(github.event.head_commit.message, '[VYDAT RC1]'))
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:

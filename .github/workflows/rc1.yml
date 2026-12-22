@@ -34,14 +34,18 @@ jobs:
           restore-keys: vlasta-v1-
       - name: Obnovit offline dabing
         run: python nastroje/namluv_cloud.py
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: app/assets/predcitani
           key: cteni-v1-${{ hashFiles('app/assets/js/data.js','nastroje/predcitani.py') }}
           restore-keys: cteni-v1-
-          save-always: true
       - name: Vytvořit časové značky slov a nahrávky Vlasty
         run: python nastroje/predcitani.py
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('app/assets/predcitani/*.mp3') != ''
+        with:
+          path: app/assets/predcitani
+          key: cteni-v1-${{ hashFiles('app/assets/js/data.js','nastroje/predcitani.py') }}-${{ github.run_id }}
       - name: Čtečka a rozvržení v Chrome
         run: python nastroje/test-kniha.py
       - uses: actions/upload-artifact@v4
