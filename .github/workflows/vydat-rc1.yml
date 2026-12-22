@@ -1,0 +1,41 @@
+name: Vydat ověřený Tiskánek 4.0 RC1
+on:
+  push:
+    branches: [developer]
+    paths: ['.github/workflows/vydat-rc1.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  vydat:
+    if: github.event.before == 'd39de571e13e4385e0eaf1464baa8a760e6be35c' && contains(github.event.head_commit.message, '[VYDAT RC1]')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Stáhnout otestovanou sestavu
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51044216377
+          name: Tiskanek-4.0-RC1
+      - name: Ověřit a zveřejnit předběžnou verzi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          echo '0273d029bd541863abc8499553551ae599e78c83b0071972c49ff4af9bf164b8  Tiskanek-4.0-RC1.apk' | sha256sum -c -
+          zip -q Tiskanek-4.0-RC1.zip Tiskanek-4.0-RC1.apk
+          sha256sum Tiskanek-4.0-RC1.{apk,zip} > SHA256SUMS.txt
+          cat > poznamky.md <<'END'
+          Tiskánek 4.0 RC1 je předběžná verze pro Android. Můžete ji nainstalovat vedle běžné aplikace. Postup se ukládá odděleně. Zálohu přenesete v části Pro rodiče.
+
+          - Kompaktní profil dítěte s průběhem lekcí a nové rozhraní ve stylu Matematikánka 4.0.
+          - Všech 50 pohádek má vlastní celostránkovou ilustraci.
+          - V Kouzelné knihovně se po výběru pohádky automaticky spustí hlas Vlasty. Slova se zvýrazňují podle nahrávky.
+          - Klepnutím na slovo můžete pokračovat od něj. Klepnutím na ilustraci zobrazíte celý obrázek a dalším klepnutím vrátíte text.
+          - K dispozici je pauza, výběr tempa, přeskakování vět, samostatné čtení i otázky na porozumění.
+
+          Stáhněte soubor APK nebo rozbalte ZIP se stejnou aplikací. Před odinstalací testovací verze si uložte zálohu.
+          END
+          gh release create v4.0-rc1 --target d39de571e13e4385e0eaf1464baa8a760e6be35c --prerelease --latest=false --title "Tiskánek 4.0 RC1" --notes-file poznamky.md Tiskanek-4.0-RC1.apk Tiskanek-4.0-RC1.zip SHA256SUMS.txt
+          gh release view v4.0-rc1 --json url,isPrerelease,isDraft,assets --jq '{url,isPrerelease,isDraft,files:[.assets[].url]}'
