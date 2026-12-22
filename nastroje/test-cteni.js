@@ -7,7 +7,7 @@ const context=vm.createContext({
  document:{createElementNS:()=>({}),querySelector:s=>s==='#otaz'?quiz:app,addEventListener(){}},
  Audio:class{pause(){}}, ZVUKY:{}
 });
-for(const f of ['data','tahy','psani','app'])
+for(const f of ['data','tahy','psani','obrazky','app'])
  vm.runInContext(fs.readFileSync(root+f+'.js','utf8'),context,{filename:f});
 vm.runInContext(`
  S.nast.bezAnimaci=S.nast.bezEfektu=true;
@@ -45,7 +45,42 @@ vm.runInContext(`
  D().j="<Eva>";
  assert(tiskObsah("diplom",0).includes("&#60;Eva&#62;"));
  LEKCE.forEach((l,i)=>assert(!tiskObsah("list",i).includes("undefined")));
- for(const i of [0,1])assert(tiskObsah("barvy",i).includes("<svg"));
+ assert.equal(new Set(omalovanky).size,30);
+ omalovanky.forEach((_,i)=>assert(tiskObsah("barvy",i).includes("<svg")));
+ assert.equal(kulisy.length,PRIBEHY.length);
+ for(const k of kulisy)assert(vsechnyObrazky().includes(k.split(" ")[1]),k);
+ assert.equal(new Set(PRIBEHY.map(scenaKnihy)).size,50);
  akce.odmeny();assert(A.innerHTML.includes("Samolepky"));
  console.log(PRIBEHY.length,'pohádek,',SLOVNIK.length,'slovních tvarů,',Object.keys(m).length,'zvuků');
+`,context);
+const pamet=new Map();
+context.localStorage={getItem:k=>pamet.get(k),setItem:(k,v)=>pamet.set(k,v)};
+app.scrollIntoView=()=>{};
+app.querySelectorAll=()=>[];
+vm.runInContext(`
+ const puvodni=S;
+ const deti=Array.from({length:6},(_,i)=>({...PRAZDNE().deti[0],j:'Dítě '+i,hv:i}));
+ const test={deti,akt:4,nast:{hudba:true}};
+ const json=zabal(test);
+ assert.deepEqual(rozbal(json),test);
+ for(const vadny of ['{}','{',zabal({...test,akt:6}),zabal({...test,deti:[]}),
+    json.replace('"hv":0','"hv":-1'),json.replace('fox','<img>'),json.replace('"pis":{}','"pis":{"__proto__":8}')]){
+   assert.throws(()=>rozbal(vadny));
+ }
+ window.vysledekZalohy('loaded',json);assert.equal(S,puvodni);
+ akce.odmitnout();akce.obnovit();assert.equal(S,puvodni);
+ window.vysledekZalohy('loaded',json);
+ const zapis=localStorage.setItem;
+ localStorage.setItem=()=>{throw Error('Plno')};
+ akce.obnovit();assert.equal(S,puvodni);
+ localStorage.setItem=zapis;
+ akce.obnovit();assert.equal(D().j,'Dítě 4');
+ akce.vratit();akce.obnovit();assert.deepEqual(S,puvodni);
+ const d=D();assert.equal(d.poklady,1);
+ uloz();assert.equal(d.poklady,1);
+ d.vyzva.den='2000-01-01';uloz();assert.equal(d.vyzva.start,d.hv);
+ d.hv+=5;uloz();assert.equal(d.poklady,2);
+ akce.poklad('1');assert.notEqual(d.z,'zebra');
+ akce.poklad('0');assert.equal(d.z,'turtle');
+ console.log('Zálohy, vrácení obnovy, denní výzvy a odemykání prošly.');
 `,context);
