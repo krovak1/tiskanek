@@ -1,8 +1,7 @@
 """Ověřit skutečnou čtečku v Chromium včetně souborů z APK."""
-from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json
-from predcitani import ASSETS,sentences,OUT
+from predcitani import ASSETS,sentences,OUT,ROOT
 
 timings=json.loads((ASSETS/'js/casovani.js').read_text().split('=',1)[1].strip().rstrip(';'))
 for s in sentences():
@@ -19,6 +18,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto((ASSETS/'index.html').as_uri())
     page.set_default_timeout(12000)
+    page.evaluate("document.fonts.ready.then(() => true)")
     def tap(key):
         page.locator(f'[data-a="{key}"]').first.click()
     shot=ROOT/'nahledy'
@@ -37,6 +37,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':360,'height':740})
     tap('ctu')
     tap('pohadky')
+    page.screenshot(path=shot/"police.png")
     assert page.locator('.obal').count()==50
     tap('kniha|0')
     page.wait_for_selector('.prave')
