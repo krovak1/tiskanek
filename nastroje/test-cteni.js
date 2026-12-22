@@ -4,10 +4,10 @@ const root=__dirname+'/../app/assets/js/';
 const app={addEventListener(){}},quiz={scrollIntoView(){},insertAdjacentHTML(){}};
 const context=vm.createContext({
  assert,console,window:{},setTimeout,clearTimeout,clearInterval,
- document:{createElementNS:()=>({}),querySelector:s=>s==='#otaz'?quiz:app,addEventListener(){}},
+ document:{createElementNS:()=>({}),querySelector:s=>s==='#svet'?null:s==='#otaz'?quiz:app,addEventListener(){}},
  Audio:class{pause(){}}, ZVUKY:{}
 });
-for(const f of ['data','tahy','psani','obrazky','app'])
+for(const f of ['krajina','data','tahy','psani','obrazky','app'])
  vm.runInContext(fs.readFileSync(root+f+'.js','utf8'),context,{filename:f});
 vm.runInContext(`
  S.nast.bezAnimaci=S.nast.bezEfektu=true;
