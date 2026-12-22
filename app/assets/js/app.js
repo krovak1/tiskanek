@@ -159,8 +159,8 @@ function slovoKrok(i,r){const w=KRATKA[i];
 akce.slovopis=i=>{const h=(D().slo||{})[KRATKA[+i].t]||0;slovoKrok(+i,h>2?2:h+1);};
 
 // ---------- hry ----------
-const HRY=[['najdi','Najdi písmeno','ear'],['zacina','Co začíná na…?','red-apple'],['sloz','Slož slovo','puzzle-piece'],['pexeso','Pexeso','butterfly']];
-function hry(){obr(lista('Hraji si')+`<div class="obsah"><div class="hryM">${HRY.map((h,i)=>`<button class="karta k${[3,2,1,4][i]}" data-a="hra|${h[0]}"><span class="ob">${img(h[2])}</span>${h[1]}</button>`).join('')}</div></div>`,domu);}
+const HRY=[['najdi','Najdi písmeno','ear'],['zacina','Co začíná na…?','red-apple'],['sloz','Slabikový vláček','puzzle-piece'],['pexeso','Pexeso','butterfly'],['cti','Obrázkový detektiv','owl'],['slova','Tajemná krabička','books'],['vety','Čtení s obrázky','books'],['ryby','Rybaření se slabikami','🐟'],['balon','Písmenkové balónky','🎈'],['konec','Poslední slabika','🚀'],['pocetslab','Počítání slabik','🍎'],['chybs','Chybějící slabika','🧩'],['poslech','Malý posluchač','ear'],['prvnis','První slabika','🐸'],['stejnes','Slabikové dvojice','🦋']];
+function hry(){obr(lista('Hraji si')+`<div class="obsah"><div class="hryM">${HRY.map((h,i)=>`<button class="karta k${[3,2,1,4,5,6][i%6]}" data-a="hra|${h[0]}"><span class="ob">${/^[a-z-]+$/.test(h[2])?img(h[2]):`<span class="herni-emoji">${h[2]}</span>`}</span>${h[1]}</button>`).join('')}</div></div>`,domu);}
 akce.hry=()=>{rekni('F:Hraji si');hry();};
 const poLekci=()=>{const d=D();let m=8;Object.keys(d.lek).forEach(k=>m=Math.max(m,+k));return LEKCE.slice(0,m+1);};
 const bezDup=(a,f)=>{const s=new Set();return a.filter(x=>!s.has(f(x))&&s.add(f(x)));};
@@ -168,9 +168,23 @@ const stejne=s=>s.toLowerCase().replace(/y/g,'i').replace(/ý/g,'í').replace(/�
 // slova s obrázkem, u kterých je zřejmé, co na obrázku je
 const NEJASNE=new Set('máma táta pán ema míla malá zima les los vlna dřevo box oliva zelí led úl hora'.split(' '));
 const zacatek=t=>/^ch/i.test(t)?'Ch':t[0].toUpperCase(),zakl=z=>z==='Ch'?z:z.normalize('NFD')[0];
-let H;akce.hra=t=>{if(t==='pexeso')return pexeso();const lk=poLekci(),sl=bezDup([].concat(...lk.map(l=>l.slova)),w=>w.i);
+let H;akce.hra=t=>{if(t==='pexeso')return pexeso();if(NOVEHRY.includes(t))return novaHra(t);const lk=poLekci(),sl=bezDup([].concat(...lk.map(l=>l.slova)),w=>w.i);
  H={t,k:0,n:t==='slova'?8:6,sl,zn:sl.filter(w=>!NEJASNE.has(w.t.toLowerCase())),vt:VETY.filter(v=>odKdy(v.t)<lk.length),vic:sl.filter(w=>w.s.length>1&&new Set(w.s).size===w.s.length),slab:bezDup([].concat(...lk.map(l=>l.slab)),stejne),pism:[].concat(...lk.map(l=>l.p)).filter(p=>!'ÁÉÍÓÚŮÝ'.includes(p)),chyb:false,hist:[]};
  H.uvod={najdi:'F:Poslouchej a vyber.',cti:'F:Přečti slovo a vyber obrázek.',slova:'F:Přečti slovo a odkryj obrázek.',vety:'F:Přečti větu a vyber obrázek.',zacina:'F:Co začíná na písmeno:',sloz:'F:Slož slovo ze slabik.'}[t];kolo();};
+
+const NOVEHRY=['ryby','balon','konec','pocetslab','chybs','poslech','prvnis','stejnes'];
+let NH;
+function novaHra(t){NH={t,k:0,n:6,chyby:0,sl:bezDup(poLekci().flatMap(l=>l.slova),w=>w.t.toLowerCase()),sy:bezDup(poLekci().flatMap(l=>l.slab),stejne)};novaKolo();}
+function novaKolo(){const h=NH,t=h.t,nazev=HRY.find(x=>x[0]===t)[1];if(h.k>=h.n){const d=D();d.hv+=3;d.hryStat=d.hryStat||{};const z=d.hryStat[t]||{hry:0,chyby:0};z.hry++;z.chyby+=h.chyby;d.hryStat[t]=z;uloz();obr(lista(nazev)+`<div class="obsah"><div class="stred"><h2>Výborně! ⭐⭐⭐</h2><button class="tl" data-a="hra|${t}">Ještě jednou</button></div></div>`,hry);konfety();rekni(chvala());return;}
+let w=nah(h.sl.filter(w=>w.s.length>1)),a,opts,ukol,zv='',symbol='';
+const sy=h.sy,vyber=(a,p,f=x=>x)=>mich([a,...mich(bezDup(p.filter(x=>f(x)!==f(a)),f)).slice(0,3)]);
+if(t==='ryby'||t==='balon'){const p=t==='balon'?bezDup(poLekci().flatMap(l=>l.p),x=>stejne(x)):sy;a=nah(p);opts=vyber(a,p,stejne);zv=(t==='balon'?'N:':'S:')+a;ukol='Poslouchej a vyber';symbol=t==='ryby'?'🐟':'🎈';}
+else if(t==='poslech'){w=nah(bezDup(h.sl,x=>x.i));a=w.i;opts=vyber(a,bezDup(h.sl,x=>x.i).map(x=>x.i));zv=w.t.toLowerCase();ukol='Který obrázek slyšíš?';}
+else if(t==='pocetslab'){a=String(w.s.length);opts=mich([...new Set(['1','2','3','4',a])]);ukol='Kolik slabik má slovo?';}
+else if(t==='stejnes'){const pairs=h.sl.filter(x=>h.sl.some(y=>y!==x&&y.s[0].toLowerCase()===x.s[0].toLowerCase()&&y.i!==x.i));w=nah(pairs);if(!w){h.t='prvnis';return novaKolo();}const first=w.s[0].toLowerCase(),good=nah(h.sl.filter(x=>x!==w&&x.i!==w.i&&x.s[0].toLowerCase()===first));a=good.i;opts=vyber(a,bezDup(h.sl.filter(x=>x.i!==w.i&&x.s[0].toLowerCase()!==first),x=>x.i).map(x=>x.i));ukol='Najdi slovo se stejnou první slabikou';}
+else{const j=t==='prvnis'?0:t==='konec'?w.s.length-1:Math.floor(Math.random()*w.s.length);a=w.s[j].toLowerCase();opts=vyber(a,sy,stejne);ukol=t==='prvnis'?'Jaká je první slabika?':t==='konec'?'Jaká je poslední slabika?':'Doplň chybějící slabiku';if(t==='chybs')ukol+=': '+w.s.map((s,i)=>i===j?'___':s).join(' · ');}
+h.a=a;h.zv=zv||w.t.toLowerCase();h.zam=false;const obraz=t==='poslech'||t==='stejnes';obr(lista(nazev)+`<div class="obsah"><div class="stred"><p>${h.k+1} / ${h.n}</p><h2>${ukol}</h2><div class="ukol"><button data-a="rekni|${h.zv}" aria-label="Poslech">${zv?I.zvuk:img(w.i)}</button></div><div class="volby nove-volby">${opts.map(x=>`<button class="txt" data-a="novaTip|${x}">${obraz?img(x):symbol?'<span class="herni-emoji">'+symbol+'</span>'+barvy(x):barvy(x)}</button>`).join('')}</div><p id="novaStav" role="status"></p></div></div>`,hry);if(zv)rekni(zv);}
+akce.novaTip=(x,b)=>{if(NH.zam)return;if(x!==NH.a){NH.chyby++;b.disabled=true;b.classList.add('ne');$('#novaStav').textContent='Zkus to ještě jednou.';cink(false);return;}NH.zam=true;b.classList.add('ano');$('#novaStav').textContent='Výborně!';cink(true);rekni(NH.zv);NH.k++;za(novaKolo,1600);};
 const jiny=a=>{let x,n=0;do x=nah(a);while(H.hist.includes(x)&&n++<30);H.hist.push(x);return x;};
 function hraObr(h){obr(`<div class="lista"><button class="ko" data-a="zpet" aria-label="Zpět">${I.zpet}</button><div class="prub"><i style="width:${H.k/H.n*100}%"></i></div><div class="hv">${hve(1)}${D().hv}</div></div><div class="obsah" style="display:flex"><div class="stred">${h}</div></div>`,['cti','slova','vety'].includes(H.t)?ctu:hry);}
 function kolo(){if(H.k>=H.n){D().hv+=3;uloz();hraObr(`<div style="text-align:center"><div style="max-width:calc(var(--u)*28);margin:auto">${RAZITKO}</div><button class="tl" data-a="hra|${H.t}">${I.znovu}Ještě jednou</button></div>`);konfety();cink(true);rekni('F:Hotovo! Získáváš hvězdu.');return;}
@@ -282,7 +296,7 @@ ${window.Android?'<section><h2>Zamknout na aplikaci</h2><p>Dítě pak neodejde j
  A.querySelectorAll('[data-n]').forEach(x=>x.addEventListener('change',()=>{S.nast[x.dataset.n]=x.checked;uloz();}));}
 akce.rodice=rodice;akce.dite=i=>{S.akt=+i;maz=-1;uloz();rodice();};akce.zvire=()=>{const d=D();d.z=ZVIRATA[(ZVIRATA.indexOf(d.z)+1)%ZVIRATA.length];uloz();rodice();};
 akce.pridej=()=>{S.deti.push({j:'',z:ZVIRATA[S.deti.length%ZVIRATA.length],pis:{},lek:{},hv:0});S.akt=S.deti.length-1;uloz();rodice();};
-akce.maz=i=>{i=+i;if(maz!==i){maz=i;return rodice();}if(S.deti.length>1){S.deti.splice(i,1);S.akt=0;}else Object.assign(S.deti[0],{pis:{},lek:{},mat:{},cte:{},slo:{},slabStat:{},slabChyby:{},dekor:0,pex:0,hv:0});maz=-1;uloz();rodice();};
+akce.maz=i=>{i=+i;if(maz!==i){maz=i;return rodice();}if(S.deti.length>1){S.deti.splice(i,1);S.akt=0;}else Object.assign(S.deti[0],{pis:{},lek:{},mat:{},cte:{},slo:{},slabStat:{},slabChyby:{},dekor:0,hryStat:{},pex:0,hv:0});maz=-1;uloz();rodice();};
 akce.pripni=()=>window.Android.pripni();
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ticho();});
