@@ -29,9 +29,9 @@ const uloz=()=>{try{localStorage.setItem('tiskanek',JSON.stringify(S))}catch(e){
 const D=()=>S.deti[S.akt]||S.deti[S.akt=0];
 
 // ---------- zvuk ----------
-const au=new Audio();let fr=[],zn=0,poS=null,krok=null;
-function rekni(...k){const t=++zn;fr=k.filter(x=>ZVUKY[x]);au.pause();let i=0;const kr=krok;krok=null; // kr(i) se zavolá na začátku každé nahrávky
- const dal=()=>{if(t!==zn)return;kr&&kr(i);if(i>=fr.length){if(poS){poS();poS=null;}return;}au.src='zvuk/'+ZVUKY[fr[i++]]+'.mp3';au.onended=dal;au.onerror=dal;const p=au.play();p&&p.catch(()=>{});};dal();}
+const au=new Audio();let fr=[],zn=0,poS=null,krok=null,tempoDalsi=1;
+function rekni(...k){const tempo=tempoDalsi;tempoDalsi=1;const t=++zn;fr=k.filter(x=>ZVUKY[x]);au.pause();let i=0;const kr=krok;krok=null; // kr(i) se zavolá na začátku každé nahrávky
+ const dal=()=>{if(t!==zn)return;kr&&kr(i);if(i>=fr.length){if(poS){poS();poS=null;}return;}au.src='zvuk/'+ZVUKY[fr[i++]]+'.mp3';au.playbackRate=tempo;au.onended=dal;au.onerror=dal;const p=au.play();p&&p.catch(()=>{});};dal();}
 const ticho=()=>{zn++;au.pause();};
 const zvukZnaku=g=>/\d/.test(g)?'C:'+g:'N:'+(g.toLowerCase()==='ch'?'Ch':g.toUpperCase());
 let ac;function cink(ok){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();(ok?[660,880,1175]:[260]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.32);});}catch(e){}}
@@ -117,7 +117,7 @@ function veta(v){return`<div class="veta" data-v="${esc(v)}"><button class="ko h
 akce.vetu=b=>rekni('V:'+b.closest('.veta').dataset.v); // text věty může obsahovat |, proto ne přes data-a
 function rozsvit(b){A.querySelectorAll('.hraje').forEach(x=>x.classList.remove('hraje'));b.classList.add('hraje');setTimeout(()=>b.classList.remove('hraje'),900);}
 akce.slovo=(k,b)=>{if(b.closest('.zam'))return;rekni(k);rozsvit(b);};akce.slabika=(k,b)=>{rekni('S:'+k);skladej(k);rozsvit(b);};
-akce.poslab=(i,b)=>{const w=L.slova[+i],O=[...b.querySelectorAll('.sl')];krok=n=>O.forEach((x,j)=>x.classList.toggle('zni',w.s.length>1?(n<w.s.length?j===n:n===w.s.length):n===0));rekni(...(w.s.length>1?w.s.map(s=>'S:'+s.toLowerCase()):[]),w.t.toLowerCase());rozsvit(b);};
+akce.poslab=(i,b)=>{tempoDalsi=1.15;const w=L.slova[+i],O=[...b.querySelectorAll('.sl')];krok=n=>O.forEach((x,j)=>x.classList.toggle('zni',w.s.length>1?(n<w.s.length?j===n:n===w.s.length):n===0));rekni(...(w.s.length>1?w.s.map(s=>'S:'+s.toLowerCase()):[]),w.t.toLowerCase());rozsvit(b);};
 function stranka(){const T=['Slabiky','Slova','Procvičování','Čteme věty'];let h='';
  if(st===0)h=`<div class="pismR">${L.p.map(p=>`<button class="raz1 ${SAMO.includes(p)?'s':''}" data-a="rekni|P:${p}">${pary(p)}</button>`).join('')}</div><div class="sklad txt" id="sklad"></div><div class="slab">${L.slab.map(s=>`<button class="txt" data-a="slabika|${s}">${barvy(s)}</button>`).join('')}</div>`;
  else if(st===1)h=`<div class="slova">${L.slova.map((w,i)=>`<button data-a="poslab|${i}">${img(w.i)}<span class="txt sObl${w.t.length>8?' d2':w.t.length>6?' d1':''}">${w.s.map((x,i)=>`<span class="sl s${i%2}">${x}</span>`).join('')}</span></button>`).join('')}</div>`;
