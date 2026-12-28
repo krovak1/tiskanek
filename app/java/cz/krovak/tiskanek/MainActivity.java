@@ -41,6 +41,12 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         web.addJavascriptInterface(new Most(), "Android");
         setContentView(web);
+        // Android 15+ kreslí i pod lištami, obsah proto odsadíme
+        if (android.os.Build.VERSION.SDK_INT >= 35) ((View) web.getParent()).setOnApplyWindowInsetsListener((v, w) -> {
+            android.graphics.Insets o = w.getInsets(android.view.WindowInsets.Type.displayCutout());
+            v.setPadding(o.left, o.top, o.right, o.bottom);
+            return android.view.WindowInsets.CONSUMED;
+        });
         web.loadUrl("file:///android_asset/index.html");
         celaObrazovka();
     }
