@@ -1,0 +1,11 @@
+Děti se učí psát a číst tiskací písmo. Bez reklam, plateb a připojení k internetu.
+
+• Velká a malá písmena s háčky a čárkami ve třech stupních obtížnosti
+• Psaní 129 slov po písmenech i vcelku
+• Slabikář s 30 lekcemi
+• Číslice a první počítání
+• 50 ilustrovaných pohádek s předčítáním a zvýrazněním slov
+• 15 her včetně pexesa
+• Část pro rodiče: víc dětí, přehledy, záloha a tisk
+
+Aplikace je zdarma, bez reklam a nákupů. Zdrojový kód: github.com/krovak1/tiskanek
